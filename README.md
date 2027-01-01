@@ -182,8 +182,6 @@ Brick has deprecated its own classes for locations, such as Building and Floor, 
 
 The files are downloaded when you load the data and are not part of this repository. OntoBabel is not affiliated with these publishers.
 
-## Credits and license
+## Credits
 
 The idea builds on the talk *Towards a Polyglot Domain Model Library* by Veronika Haderlein-Høgberg (Siemens, Connected Data London 2024) and on the [Italian schema editor](https://teamdigitale.github.io/dati-semantic-schema-editor/latest/).
-
-No license has been chosen yet.
