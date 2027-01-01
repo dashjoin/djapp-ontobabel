@@ -1,0 +1,9 @@
+{
+    "ID": "bot",
+    "publisher": "bot",
+    "title": "BOT",
+    "url": "https://w3c-lbd-cg.github.io/bot/bot.jsonld",
+    "namespace": "https://w3id.org/bot#",
+    "version": "0.3.2",
+    "license": "https://creativecommons.org/licenses/by/1.0/"
+}

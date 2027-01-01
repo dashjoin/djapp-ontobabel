@@ -1,0 +1,7 @@
+{
+    "ID": "paypal-payouts",
+    "publisher": "paypal",
+    "title": "PayPal Payouts",
+    "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json",
+    "version": "1.9"
+}

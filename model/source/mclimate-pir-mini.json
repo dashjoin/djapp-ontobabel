@@ -1,0 +1,7 @@
+{
+    "ID": "mclimate-pir-mini",
+    "publisher": "mclimate",
+    "title": "MClimate PIR mini",
+    "url": "https://raw.githubusercontent.com/eclipse-thingweb/td-tools/main/python/lorawan/examples/mclimate-pir-mini.td.json",
+    "license": "EPL-2.0 OR W3C-20150513"
+}

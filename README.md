@@ -100,7 +100,7 @@ DASHJOIN_PASSWORD=<password of admin>
 
 ### 4. Load the data
 
-The list of sources and the decisions are saved in this repository. Restore them, which also downloads the sources and looks for links. This takes about 20 seconds:
+The sources and the decisions on links are saved in this repository. Restore them, which also downloads the sources and looks for links. This takes about 20 seconds:
 
 ```bash
 set -a; . ./.env; set +a
@@ -148,17 +148,53 @@ Open **Review** or a class page, select rows and click a button (role `admin`).
 
 If a link is missing, add it by hand at the end of a class page.
 
-## Saving decisions
+## Sharing sources and links
 
-Sources and decisions are stored in the database. The page **Backup** (role `admin`) saves them to [model/dj-config/decisions.jsonl](model/dj-config/decisions.jsonl), one per line. **Saving is not automatic:** save after reviewing, then commit the file.
+People work in the database. Git holds what they decided, in files:
+
+| File | Content |
+|---|---|
+| `model/source/stripe.json` | One source: its address, publisher, title, license and the version last loaded |
+| `model/publisher/stripe.json` | One publisher. Optional: without it, the name comes from the source's file |
+| `model/links/square--stripe.sssom.tsv` | The decisions on links between two sources, one per line. The small `.json` file next to it makes it known to the app |
+
+Suggested and declared links are not saved, because the app finds them again.
+
+The page **Backup** (role `admin`) moves entries between the database and the files. **Saving is not automatic:** save after reviewing, then commit the files.
 
 | Button | Meaning |
 |---|---|
-| **Save** | Writes all sources and decisions to the file. Refuses if the file has entries that the database lacks, so that a new setup can't erase them |
-| **Restore** | Brings the entries from the file into the database and loads new sources. If both have a decision on the same link, the newer one counts. A decision you took back after saving comes back |
+| **Save** | Writes what changed. Refuses if the files have entries that the database lacks, so that a new setup can't erase them |
+| **Restore** | Brings the files into the database and loads new sources. For sources and publishers the files count, so save your own changes first. If both have a decision on the same link, the newer one counts, and on the same day the one in the database. A decision you took back after saving comes back |
 | **Save and remove** | Also removes saved entries that are no longer in the database, e.g. after you removed a source |
 
-After pulling a newer file, click **Restore**. The file contains the user names of the reviewers.
+After pulling, click **Restore**.
+
+### The link tables
+
+They use [SSSOM](https://mapping-commons.github.io/sssom/), an open format for mappings. The columns are separated by tabs:
+
+| Column | Value |
+|---|---|
+| `subject_id`, `object_id` | the two classes or properties, e.g. `square:Address` and `stripe:address`. Their order doesn't matter |
+| `predicate_id` | always `skos:exactMatch` |
+| `predicate_modifier` | empty for the same, `Not` for a rejected link |
+| `mapping_justification` | `semapv:ManualMappingCuration`: a person decided |
+| `author_label` | who decided, without the domain of an email address |
+| `subject_type` | `rdfs class` or `rdf property` |
+| `mapping_date` | the day, e.g. `2027-01-31` |
+| `comment` | why, optional |
+
+To add a source by hand, create `model/source/<id>.json` with `ID` and `url`. The app shows the id of a source in front of its classes, such as `stripe:`. To be sure to get the right one, add the source in the app and save.
+
+To add the first link between two sources by hand, also create the `.json` file, with the ids of both sources in alphabetical order:
+
+```json
+{
+    "ID": "square--stripe",
+    "string-pointer": "sssom.tsv"
+}
+```
 
 ## How links are found
 
@@ -202,7 +238,7 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 |---|---|
 | `assets` | logo, theme and login page |
 | `docs` | design |
-| `model` | the app: database, functions, queries, pages, menu, saved sources and decisions |
+| `model` | the app: database, functions, queries, pages, menu, and the files for sources and links |
 | `test` | app tests |
 | `upload` | table script |
 

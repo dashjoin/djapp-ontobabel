@@ -1,0 +1,7 @@
+{
+    "ID": "paypal-orders",
+    "publisher": "paypal",
+    "title": "PayPal Orders",
+    "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json",
+    "version": "2.32"
+}

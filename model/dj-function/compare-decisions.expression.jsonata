@@ -1,26 +1,44 @@
 (
-  /* Compares what people entered with the saved state in model/dj-config/decisions.jsonl (one JSON object per line):
-     the sources with their publishers, and the reviewed links. {'backup': ...} names another file, for tests */
-  $id := backup ? backup : 'decisions';
-  $row := function($table, $r) { $merge([{'table': $table}, $sift($r, function($v, $k) { $k != '_dj_source' and $v != null })]) };
-  $now := [
-    $all('postgres', 'publisher').$row('publisher', $),
-    $all('postgres', 'source').$row('source', {'id': id, 'publisher': publisher, 'title': title, 'url': url, 'namespace': namespace, 'license': license}),
-    $all('postgres', 'class_link')[status in ['approved', 'rejected']].$row('class_link', $),
-    $all('postgres', 'property_link')[status in ['approved', 'rejected']].$row('property_link', $)
-  ];
-  $file := $all('config', 'dj-config')[ID = $id];
-  $saved := [$split($file.string, '\n')[$ != ''].$parseJson($)];
-  $key := function($r) { $r.table & ' ' & $r.id };
-  /* sorted, so that git shows only what changed */
+  /* Compares what people entered with the files in git: model/publisher and model/source with one file each, and model/links with one
+     SSSOM table per pair of sources. Returns both sides as entries of the same form. {'sources': [ids]} looks only at these sources */
+  $only := sources;
+  $in := function($ids) { $not($exists($only)) or $count($ids[$ in $only]) > 0 };
+  $clean := function($r) { $sift($r, function($v) { $v != null and $v != '' }) };
+  $publisher := function($r) { $clean({'table': 'publisher', 'id': $r.id, 'name': $r.name, 'website': $r.website}) };
+  $source := function($r) { $clean({'table': 'source', 'id': $r.id, 'publisher': $r.publisher, 'title': $r.title, 'url': $r.url, 'namespace': $r.namespace, 'version': $r.version, 'license': $r.license}) };
+  /* a decision. The smaller id comes first, whatever the order in the file. file: the two sources */
+  $link := function($table, $a, $b, $status, $by, $date, $comment) {(
+    $ids := $a < $b ? [$a, $b] : [$b, $a];
+    $clean({'table': $table, 'id': $join($ids, ' = '), 'a': $ids[0], 'b': $ids[1], 'sources': [$ids.$substringBefore($, ':')],
+      'file': $join($sort([$ids.$substringBefore($, ':')]), '--'), 'status': $status, 'by': $by, 'date': $date, 'comment': $comment})
+  )};
+  /* user names without the domain, so that no email addresses get into git */
+  $decided := function($table, $kind) {
+    $all('postgres', $table)[status in ['approved', 'rejected']].$link($table, $lookup($, $kind & '1'), $lookup($, $kind & '2'), status,
+      reviewed_by ? $substringBefore(reviewed_by, '@') : '', reviewed_at ? $substring($string(reviewed_at), 0, 10) : '', reason)
+  };
+  $parse := function($f) {
+    $parseCsv($f.string, {'withDelimiter': '\t', 'withCommentMarker': '#'}).(
+      $table := $lookup({'rdfs class': 'class_link', 'rdf property': 'property_link'}, subject_type);
+      $exists($table) and predicate_id = 'skos:exactMatch' and predicate_modifier in ['', 'Not'] and $contains(subject_id, ':') and $contains(object_id, ':') ? true
+        : $error('model/links/' & $f.ID & '.sssom.tsv: cannot read the line with ' & subject_id & ' and ' & object_id);
+      $link($table, subject_id, object_id, predicate_modifier = 'Not' ? 'rejected' : 'approved', author_label, mapping_date, comment)
+    )
+  };
+  $scope := function($sources, $publishers, $links) {(
+    $s := [$sources[$in([id])]];
+    $append($append([$publishers[$not($exists($only)) or id in $s.publisher]], $s), [$links[$in(sources)]])
+  )};
+  $now := $scope([$all('postgres', 'source').$source($)], [$all('postgres', 'publisher').$publisher($)], [$decided('class_link', 'class'), $decided('property_link', 'property')]);
+  $saved := $scope([$all('config', 'source').$source($merge([$, {'id': ID}]))], [$all('config', 'publisher').$publisher($merge([$, {'id': ID}]))], [$all('config', 'links').$parse($)]);
   $lines := [$now^(table, id).$string()];
   $savedLines := [$saved.$string()];
+  $key := function($r) { $r.table & ' ' & $r.id };
   $keys := [$now.$key($)];
   {
-    'id': $id,
-    'exists': $exists($file),
-    'lines': $lines,
+    'now': [$now^(table, id)],
     'saved': $saved,
+    'lines': $lines,
     'unsaved': $count($lines[$not($ in $savedLines)]),
     'missing': $count($saved[$not($key($) in $keys)])
   }

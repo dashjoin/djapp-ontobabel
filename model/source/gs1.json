@@ -1,0 +1,8 @@
+{
+    "ID": "gs1",
+    "publisher": "gs1-org",
+    "title": "GS1 Vocabulary",
+    "url": "https://ref.gs1.org/voc/data/gs1Voc.jsonld",
+    "namespace": "https://ref.gs1.org/voc/",
+    "version": "1.19"
+}

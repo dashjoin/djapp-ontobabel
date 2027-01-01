@@ -1,0 +1,8 @@
+{
+    "ID": "asana",
+    "publisher": "asana",
+    "title": "Asana API",
+    "url": "https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml",
+    "version": "1.0",
+    "license": "Apache 2.0"
+}

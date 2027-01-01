@@ -1,0 +1,7 @@
+{
+    "ID": "paypal-payments",
+    "publisher": "paypal",
+    "title": "PayPal Payments",
+    "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json",
+    "version": "2.12"
+}

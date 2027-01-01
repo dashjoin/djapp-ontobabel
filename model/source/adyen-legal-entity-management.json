@@ -1,0 +1,8 @@
+{
+    "ID": "adyen-legal-entity-management",
+    "publisher": "adyen",
+    "title": "Adyen Legal Entity Management API",
+    "url": "https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/LegalEntityService-v4.json",
+    "version": "4",
+    "license": "MIT"
+}

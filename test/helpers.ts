@@ -50,6 +50,9 @@ export async function testDocument(dj: Dashjoin, suffix: string, reader: string,
   return id;
 }
 
+/** removes the sources of the test and returns their ids */
 export async function removeTestSources(dj: Dashjoin) {
-  for (const source of created.splice(0)) await call(dj, 'remove-source', { source });
+  const ids = created.splice(0);
+  for (const source of ids) await call(dj, 'remove-source', { source });
+  return ids;
 }

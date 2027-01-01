@@ -1,0 +1,8 @@
+{
+    "ID": "adyen-checkout",
+    "publisher": "adyen",
+    "title": "Adyen Checkout API",
+    "url": "https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/CheckoutService-v72.json",
+    "version": "72",
+    "license": "MIT"
+}

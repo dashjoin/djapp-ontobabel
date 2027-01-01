@@ -1,0 +1,9 @@
+{
+    "ID": "dcat",
+    "publisher": "w3-org",
+    "title": "DCAT",
+    "url": "https://www.w3.org/ns/dcat3.jsonld",
+    "namespace": "http://www.w3.org/ns/dcat#",
+    "version": "3",
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+}

@@ -1,0 +1,7 @@
+{
+    "ID": "milesight-em300-zld",
+    "publisher": "milesight",
+    "title": "Milesight EM300-ZLD",
+    "url": "https://raw.githubusercontent.com/eclipse-thingweb/td-tools/main/python/lorawan/examples/milesight-em300-zld.td.json",
+    "license": "EPL-2.0 OR W3C-20150513"
+}

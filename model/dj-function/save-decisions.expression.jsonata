@@ -1,12 +1,46 @@
 (
-  /* Writes all sources and decisions to model/dj-config/decisions.jsonl, to be committed to git. {'remove': true} also drops saved entries
-     that are not in the database. Without it they are an error: on a new setup, saving before restoring would lose them */
-  $c := $call('compare-decisions', {'backup': backup});
+  /* Writes publishers, sources and decisions to their files in model/publisher, model/source and model/links, to be committed to git. Only files that
+     differ are touched. {'remove': true} also drops saved entries that are not in the database. Without it they are an error: on a new setup,
+     saving before restoring would lose them. {'sources': [ids]} saves only these sources */
+  $c := $call('compare-decisions', {'sources': sources});
   $c.missing > 0 and $not(remove = true) ? $error($c.missing & ' saved entries are not in the database. Restore them first, or save and remove them');
-  $text := $join($c.lines, '\n') & '\n';
-  $c.unsaved + $c.missing = 0 ? 'Nothing to save' : (
-    $c.exists ? $update('config', 'dj-config', $c.id, {'string': $text})
-      : $create('config', 'dj-config', {'ID': $c.id, 'string': $text, 'string-pointer': 'jsonl'});
-    $count($c.lines) & ' entries saved. Commit model/dj-config/' & $c.id & '.jsonl to share them'
-  )
+  $text := function($v) { $exists($v) and $v != null ? $string($v) : '' };
+  $differs := function($new, $old) { $count($filter($keys($new), function($k) { $text($lookup($new, $k)) != $text($lookup($old, $k)) })) > 0 };
+  /* creates or updates a file, returns 1 if it changed */
+  $write := function($table, $id, $record) {(
+    $old := $all('config', $table)[ID = $id];
+    $not($exists($old)) ? ($create('config', $table, $merge([{'ID': $id}, $sift($record, function($v) { $v != null })])); 1)
+      : $differs($record, $old) ? ($update('config', $table, $id, $record); 1)
+  )};
+  $fields := function($r, $names) { $merge($names.{$: $exists($lookup($r, $)) ? $lookup($r, $) : null}) };
+  $publishers := $c.now[table = 'publisher'].$write('publisher', id, $fields($, ['name', 'website']));
+  $sources := $c.now[table = 'source'].$write('source', id, $fields($, ['publisher', 'title', 'url', 'namespace', 'version', 'license']));
+
+  /* one table per pair of sources, see https://mapping-commons.github.io/sssom */
+  $cell := function($v) { $exists($v) ? ($contains($v, /[\t\n\r"]/) ? '"' & $replace($v, '"', '""') & '"' : $v) : '' };
+  $urls := $all('postgres', 'source'){id: url};
+  $links := [$c.now[file]];
+  $files := [$distinct($links.file)];
+  $tables := $files.(
+    $file := $;
+    $rows := [$links[file = $file]];
+    $prefixes := [$sort($distinct($rows.sources))];
+    $header := $append($append(['#curie_map:'], $prefixes[$lookup($urls, $)].('#  ' & $ & ': ' & $lookup($urls, $) & '#')), [
+      '#  semapv: https://w3id.org/semapv/vocab/',
+      '#  skos: http://www.w3.org/2004/02/skos/core#',
+      '#license: https://w3id.org/sssom/license/unspecified',
+      '#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/' & $file & '.sssom.tsv',
+      $join(['subject_id', 'predicate_id', 'predicate_modifier', 'object_id', 'mapping_justification', 'author_label', 'subject_type', 'mapping_date', 'comment'], '\t')
+    ]);
+    $body := $rows.$join([$cell(a), 'skos:exactMatch', status = 'rejected' ? 'Not' : '', $cell(b), 'semapv:ManualMappingCuration', $cell(by), table = 'class_link' ? 'rdfs class' : 'rdf property', $cell(date), $cell(comment)], '\t');
+    $write('links', $file, {'string': $join($append($header, $body), '\n') & '\n', 'string-pointer': 'sssom.tsv'})
+  );
+  /* files without any entry left */
+  $gone := [
+    $c.saved[table in ['publisher', 'source']][$not((table & id) in $c.now.(table & id))].{'table': table, 'id': id},
+    $distinct($c.saved.file)[$not($ in $files)].{'table': 'links', 'id': $}
+  ];
+  $gone.$delete('config', table, id);
+  $n := $count($publishers) + $count($sources) + $count($tables) + $count($gone);
+  $n = 0 ? 'Nothing to save' : $n & ' files changed. Commit them to share them'
 )

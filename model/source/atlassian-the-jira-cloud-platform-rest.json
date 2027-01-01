@@ -1,0 +1,8 @@
+{
+    "ID": "atlassian-the-jira-cloud-platform-rest",
+    "publisher": "atlassian",
+    "title": "Jira Cloud API",
+    "url": "https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json",
+    "version": "1001.0.0-SNAPSHOT-3cc65813f68b3babcf3710fb6b80844f6193af74",
+    "license": "Apache 2.0"
+}

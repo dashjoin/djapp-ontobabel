@@ -51,3 +51,12 @@ test('only web addresses of known formats can be added', async ({ dj }) => {
   await expect(call(dj, 'load', { urls: ['https://raw.githubusercontent.com/schemaorg/schemaorg/main/package.json'] })).rejects.toThrow();
   expect(Object.keys(await counts(dj))).toEqual(before);
 });
+
+test('an ontology added in git without a namespace gets the main one of its file', async ({ dj }) => {
+  await dj.login();
+  const cls = (iri: string) => ({ '@id': iri, '@type': ['http://www.w3.org/2002/07/owl#Class'] });
+  const doc = [cls('https://example.com/main#A'), cls('https://example.com/main#B'), cls('https://example.com/other#C')];
+  const r = await call(dj, 'read-rdf', { doc, url: 'https://example.com/main.jsonld', sources: [{ id: 'zzmain' }] });
+  expect([r].flat()).toHaveLength(1);
+  expect([r].flat()[0].source).toMatchObject({ id: 'zzmain', namespace: 'https://example.com/main#' });
+});

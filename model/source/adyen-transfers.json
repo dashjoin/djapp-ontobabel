@@ -1,0 +1,8 @@
+{
+    "ID": "adyen-transfers",
+    "publisher": "adyen",
+    "title": "Adyen Transfers API",
+    "url": "https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/TransferService-v4.json",
+    "version": "4",
+    "license": "MIT"
+}

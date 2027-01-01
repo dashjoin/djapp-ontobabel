@@ -1,0 +1,7 @@
+{
+    "ID": "schema-org",
+    "publisher": "schema-org",
+    "title": "schema.org",
+    "url": "https://schema.org/version/latest/schemaorg-current-https.jsonld",
+    "namespace": "https://schema.org/"
+}

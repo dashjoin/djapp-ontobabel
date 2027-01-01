@@ -1,0 +1,140 @@
+{
+    "ID": "dj/config",
+    "tables": {
+        "publisher": {
+            "ID": "dj/config/publisher",
+            "name": "publisher",
+            "parent": "dj/config",
+            "type": "object",
+            "title": "Saved publishers",
+            "required": [
+                "ID"
+            ],
+            "readRoles": [
+                "admin"
+            ],
+            "writeRoles": [
+                "admin"
+            ],
+            "properties": {
+                "ID": {
+                    "ID": "dj/config/publisher/ID",
+                    "name": "ID",
+                    "parent": "dj/config/publisher",
+                    "type": "string",
+                    "pkpos": 0
+                },
+                "name": {
+                    "ID": "dj/config/publisher/name",
+                    "name": "name",
+                    "parent": "dj/config/publisher",
+                    "type": "string"
+                },
+                "website": {
+                    "ID": "dj/config/publisher/website",
+                    "name": "website",
+                    "parent": "dj/config/publisher",
+                    "type": "string"
+                }
+            }
+        },
+        "source": {
+            "ID": "dj/config/source",
+            "name": "source",
+            "parent": "dj/config",
+            "type": "object",
+            "title": "Saved sources",
+            "required": [
+                "ID"
+            ],
+            "readRoles": [
+                "admin"
+            ],
+            "writeRoles": [
+                "admin"
+            ],
+            "properties": {
+                "ID": {
+                    "ID": "dj/config/source/ID",
+                    "name": "ID",
+                    "parent": "dj/config/source",
+                    "type": "string",
+                    "pkpos": 0
+                },
+                "publisher": {
+                    "ID": "dj/config/source/publisher",
+                    "name": "publisher",
+                    "parent": "dj/config/source",
+                    "type": "string"
+                },
+                "title": {
+                    "ID": "dj/config/source/title",
+                    "name": "title",
+                    "parent": "dj/config/source",
+                    "type": "string"
+                },
+                "url": {
+                    "ID": "dj/config/source/url",
+                    "name": "url",
+                    "parent": "dj/config/source",
+                    "type": "string"
+                },
+                "namespace": {
+                    "ID": "dj/config/source/namespace",
+                    "name": "namespace",
+                    "parent": "dj/config/source",
+                    "type": "string"
+                },
+                "version": {
+                    "ID": "dj/config/source/version",
+                    "name": "version",
+                    "parent": "dj/config/source",
+                    "type": "string"
+                },
+                "license": {
+                    "ID": "dj/config/source/license",
+                    "name": "license",
+                    "parent": "dj/config/source",
+                    "type": "string"
+                }
+            }
+        },
+        "links": {
+            "ID": "dj/config/links",
+            "name": "links",
+            "parent": "dj/config",
+            "type": "object",
+            "title": "Saved decisions on links",
+            "required": [
+                "ID"
+            ],
+            "readRoles": [
+                "admin"
+            ],
+            "writeRoles": [
+                "admin"
+            ],
+            "properties": {
+                "ID": {
+                    "ID": "dj/config/links/ID",
+                    "name": "ID",
+                    "parent": "dj/config/links",
+                    "type": "string",
+                    "pkpos": 0
+                },
+                "string": {
+                    "ID": "dj/config/links/string",
+                    "name": "string",
+                    "parent": "dj/config/links",
+                    "type": "string"
+                },
+                "string-pointer": {
+                    "ID": "dj/config/links/string-pointer",
+                    "name": "string-pointer",
+                    "parent": "dj/config/links",
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

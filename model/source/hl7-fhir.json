@@ -1,0 +1,7 @@
+{
+    "ID": "hl7-fhir",
+    "publisher": "hl7",
+    "title": "HL7 FHIR R4",
+    "url": "https://hl7.org/fhir/R4/fhir.schema.json",
+    "license": "CC0-1.0"
+}

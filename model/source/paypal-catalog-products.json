@@ -1,0 +1,7 @@
+{
+    "ID": "paypal-catalog-products",
+    "publisher": "paypal",
+    "title": "PayPal Catalog Products",
+    "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json",
+    "version": "1.0"
+}

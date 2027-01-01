@@ -1,0 +1,8 @@
+{
+    "ID": "square",
+    "publisher": "square",
+    "title": "Square API",
+    "url": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json",
+    "version": "2.0",
+    "license": "Apache 2.0"
+}

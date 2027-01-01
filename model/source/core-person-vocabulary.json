@@ -1,0 +1,8 @@
+{
+    "ID": "core-person-vocabulary",
+    "publisher": "semiceu",
+    "title": "Core Person Vocabulary",
+    "url": "https://raw.githubusercontent.com/SEMICeu/Core-Person-Vocabulary/master/releases/2.1.2/shacl/core-person-ap-SHACL.jsonld",
+    "version": "2.1.2",
+    "license": "CC-BY-4.0"
+}

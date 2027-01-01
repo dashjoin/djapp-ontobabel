@@ -1,0 +1,9 @@
+{
+    "ID": "brick",
+    "publisher": "brickschema-org",
+    "title": "Brick",
+    "url": "https://brickschema.org/schema/Brick.jsonld",
+    "namespace": "https://brickschema.org/schema/Brick#",
+    "version": "1.5.0",
+    "license": "https://github.com/BrickSchema/brick/blob/master/LICENSE"
+}

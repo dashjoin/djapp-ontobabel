@@ -1,0 +1,7 @@
+{
+    "ID": "elsys-ers-display-co2-lite",
+    "publisher": "elsys",
+    "title": "ELSYS ERS Display CO2 Lite",
+    "url": "https://raw.githubusercontent.com/eclipse-thingweb/td-tools/main/python/lorawan/examples/elsys-ers-display-co2-lite.td.json",
+    "license": "EPL-2.0 OR W3C-20150513"
+}

@@ -1,0 +1,8 @@
+{
+    "ID": "adyen-disputes",
+    "publisher": "adyen",
+    "title": "Adyen Disputes API",
+    "url": "https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/DisputeService-v30.json",
+    "version": "30",
+    "license": "MIT"
+}

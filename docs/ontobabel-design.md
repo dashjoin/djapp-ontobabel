@@ -115,10 +115,14 @@ Gaps in the other direction include political exposure and beneficial ownership.
 
 ## 4. What people enter
 
-Only two things, both saved to `model/dj-config/decisions.jsonl`:
+Only two things:
 
 1. **Web addresses of sources.** Format, title, publisher and version are derived from the file. People can correct title, publisher and license.
 2. **Decisions on links:** approve, reject, or add one by hand.
+
+Both are saved to files in git, so that people can contribute with pull requests: one JSON file per source and publisher, and one table per pair of sources with the decisions on their links. Small files keep merge conflicts rare. The tables use SSSOM, an open format for mappings, so they are useful without OntoBabel too. They hold user names without the domain, never email addresses.
+
+**Git holds only what people decided.** Suggested links and links declared in the sources can be found again, so they stay out. Where the files and the database differ, the files count for sources, and the newer decision for links. SSSOM stores only the day of a decision; on the same day, the one in the database counts.
 
 Loaded now: Stripe, Square, Xero, GitHub, Jira, Asana, Slack, Twilio, four Adyen and six PayPal APIs, Thing Descriptions of four LoRaWAN sensors, HL7 FHIR, schema.org, GS1, DCAT, W3C vCard, three EU Core Vocabularies, BOT, Brick and RealEstateCore. The EU vocabularies needed a third reader, because they are SHACL profiles without classes of their own. The sensors name their Brick class themselves. GitHub is about something else than the other sources, so most of its few suggestions are wrong: a job there is a build step, at Square a position. The Siemens Building X APIs may fit in too, but need Siemens' written permission first.
 

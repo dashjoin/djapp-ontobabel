@@ -41,7 +41,9 @@
   $found := $graph[$has([`@type`.$word($)], ['rdfs:Class', 'owl:Class'])].$iri(`@id`)[$contains($, ':') and $not($starts($, '_:'))].$replace($, /[^#\/]*$/, '');
   $sizes := $found{$: $count($)};
   $largest := $max($each($sizes, function($n) { $n }));
-  $spaces := $count($rows) > 0 ? $rows.{'namespace': namespace, 'row': $} : $each($sizes, function($n, $k) { $n = $largest or ($n >= 5 and $n >= $largest / 10) ? {'namespace': $k} });
+  /* a source added by hand in git may not name its namespace: it is the main one of the file */
+  $main := $each($sizes, function($n, $k) { $n = $largest ? $k })[0];
+  $spaces := $count($rows) > 0 ? $rows.{'namespace': namespace ? namespace : $main, 'row': $} : $each($sizes, function($n, $k) { $n = $largest or ($n >= 5 and $n >= $largest / 10) ? {'namespace': $k} });
   $headers := $graph[$has([`@type`.$word($)], ['owl:Ontology'])];
 
   $spaces.(

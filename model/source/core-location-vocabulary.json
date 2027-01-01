@@ -1,0 +1,8 @@
+{
+    "ID": "core-location-vocabulary",
+    "publisher": "semiceu",
+    "title": "Core Location Vocabulary",
+    "url": "https://raw.githubusercontent.com/SEMICeu/Core-Location-Vocabulary/master/releases/2.1.1/shacl/core-location-ap-SHACL.jsonld",
+    "version": "2.1.1",
+    "license": "CC-BY-4.0"
+}

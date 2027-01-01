@@ -1,0 +1,8 @@
+{
+    "ID": "core-business-vocabulary",
+    "publisher": "semiceu",
+    "title": "Core Business Vocabulary",
+    "url": "https://raw.githubusercontent.com/SEMICeu/Core-Business-Vocabulary/master/releases/2.3.0/shacl/core-business-ap-SHACL.jsonld",
+    "version": "2.3.0",
+    "license": "CC-BY-4.0"
+}

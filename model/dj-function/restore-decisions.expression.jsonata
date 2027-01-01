@@ -1,22 +1,39 @@
 (
-  /* Brings the saved sources and decisions into the database, loads sources that are new here and looks for links.
-     A decision in the database stays if it is newer. Can run again at any time */
-  $saved := $call('compare-decisions', {'backup': backup}).saved;
+  /* Brings the publishers, sources and decisions from the files into the database, loads sources that are new or have a new address, and looks for links.
+     For publishers and sources the files count. Of two decisions on the same link the newer one counts, and on the same day the one in the database.
+     Can run again at any time. {'sources': [ids]} restores only these sources */
+  $saved := $call('compare-decisions', {'sources': sources}).saved;
+  $text := function($v) { $exists($v) and $v != null ? $string($v) : '' };
+  $differs := function($new, $old) { $count($filter($keys($new), function($k) { $text($lookup($new, $k)) != $text($lookup($old, $k)) })) > 0 };
   $of := function($table) { [$saved[table = $table]] };
-  $row := function($r) { $sift($r, function($v, $k) { $k != 'table' }) };
-  /* creates the rows or replaces the older ones, returns how many */
-  $put := function($table, $rows) {(
-    $old := $all('postgres', $table){id: $};
-    $count($rows.(
-      $o := $lookup($old, id);
-      $not($exists($o)) or $o = null ? ($create('postgres', $table, $row($)); 1)
-        : reviewed_at and ($o.reviewed_at ? $o.reviewed_at < reviewed_at : true) ? ($update('postgres', $table, id, $row($)); 1)
-    ))
+  $publishers := $all('postgres', 'publisher'){id: $};
+  $of('publisher').(
+    $old := $lookup($publishers, id);
+    $row := $sift($, function($v, $k) { $k != 'table' });
+    $exists($old) ? ($differs($merge([{'website': null}, $row]), $old) ? $update('postgres', 'publisher', id, $merge([{'website': null}, $row]))) : $create('postgres', 'publisher', $row)
+  );
+  $known := $all('postgres', 'source'){id: $};
+  $sources := $of('source').(
+    $old := $lookup($known, id);
+    /* the version is that of the loaded file */
+    $row := $merge([{'title': null, 'namespace': null, 'license': null}, $sift($, function($v, $k) { $not($k in ['table', 'version']) })]);
+    $not($exists($old)) ? ($create('postgres', 'source', $row); {'id': id, 'load': true})
+      : $differs($row, $old) ? ($update('postgres', 'source', id, $row); {'id': id, 'load': url != $old.url})
+  );
+  /* also those whose loading failed last time */
+  $failed := $of('source').id[$exists($lookup($known, $)) and $not($lookup($known, $).loaded_at)];
+  $put := function($table, $kind) {(
+    $decisions := $all('postgres', $table){id: $};
+    $of($table).(
+      $old := $lookup($decisions, id);
+      /* noon, so that the day stays the same when the platform and the database are in different time zones */
+      $row := {$kind & '1': a, $kind & '2': b, 'status': status, 'reason': comment ? comment : null, 'reviewed_by': by ? by : null, 'reviewed_at': date ? date & 'T12:00:00' : null};
+      $not($exists($old)) ? ($create('postgres', $table, $merge([{'id': id}, $row])); 1)
+        : $not($old.status in ['approved', 'rejected']) or date > $substring($string($old.reviewed_at), 0, 10) ? ($update('postgres', $table, id, $row); 1)
+    )
   )};
-  $put('publisher', $of('publisher'));
-  $sources := $put('source', $of('source'));
-  $links := $put('class_link', $of('class_link')) + $put('property_link', $of('property_link'));
-  $new := [$all('postgres', 'source')[$not(loaded_at)].id];
+  $links := $count($put('class_link', 'class')) + $count($put('property_link', 'property'));
+  $new := $distinct($append([$sources[load].id], [$failed]));
   $count($new) > 0 ? $call('load', {'sources': $new}) : $call('suggest');
-  'Restored: ' & $sources & ' sources, ' & $links & ' decisions'
+  'Restored: ' & $count($sources) & ' sources, ' & $links & ' decisions'
 )

@@ -1,0 +1,7 @@
+{
+    "ID": "rec",
+    "publisher": "rec",
+    "title": "RealEstateCore",
+    "url": "https://brickschema.org/schema/Brick.jsonld",
+    "namespace": "https://w3id.org/rec#"
+}

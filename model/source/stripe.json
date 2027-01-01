@@ -1,0 +1,7 @@
+{
+    "ID": "stripe",
+    "publisher": "stripe",
+    "title": "Stripe API",
+    "url": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
+    "version": "2026-09-30.endive"
+}

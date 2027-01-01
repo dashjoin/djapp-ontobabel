@@ -1,0 +1,8 @@
+{
+    "ID": "xero-accounting",
+    "publisher": "xero",
+    "title": "Xero Accounting API",
+    "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml",
+    "version": "21.0.0",
+    "license": "MIT"
+}

@@ -1,0 +1,7 @@
+{
+    "ID": "paypal-invoices",
+    "publisher": "paypal",
+    "title": "PayPal Invoices",
+    "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json",
+    "version": "2.6"
+}

@@ -1,0 +1,7 @@
+{
+    "ID": "paypal-disputes",
+    "publisher": "paypal",
+    "title": "PayPal Disputes",
+    "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json",
+    "version": "1.11"
+}

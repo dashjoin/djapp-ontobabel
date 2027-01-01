@@ -8,13 +8,13 @@
         "children": [
             {
                 "widget": "markdown",
-                "markdown": "# Backup\nYour sources and your decisions on links are stored in the database. Save them to the file `model/dj-config/decisions.jsonl` and commit it to git, so that a new setup can restore them. The file contains the user names of the reviewers."
+                "markdown": "# Backup\nYour sources and your decisions on links are stored in the database. Save them to files and commit those to git, so that others get them and a new setup can restore them:\n\n- `model/source` and `model/publisher`: one file each\n- `model/links`: one table per pair of sources, in the open format [SSSOM](https://mapping-commons.github.io/sssom/)\n\nThe tables contain the user names of the reviewers, without the domain."
             },
             {
                 "widget": "display",
                 "title": "Sources and decisions",
                 "card": true,
-                "display": "$call('compare-decisions').{'in the database': $count(lines), 'in the file': $count(saved), 'not saved yet': unsaved, 'only in the file': missing}"
+                "display": "$call('compare-decisions').{'in the database': $count(lines), 'in the files': $count(saved), 'not saved yet': unsaved, 'only in the files': missing}"
             },
             {
                 "widget": "button",

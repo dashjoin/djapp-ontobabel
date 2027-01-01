@@ -1,0 +1,8 @@
+{
+    "ID": "vcard",
+    "publisher": "w3-org",
+    "title": "W3C vCard",
+    "url": "https://www.w3.org/2006/vcard/ns.jsonld",
+    "namespace": "http://www.w3.org/2006/vcard/ns#",
+    "version": "Final"
+}
