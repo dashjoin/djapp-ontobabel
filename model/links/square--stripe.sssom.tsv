@@ -1,0 +1,3 @@
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_label	subject_type	mapping_date	comment
+square:Address	skos:exactMatch		stripe:address	semapv:ManualMappingCuration	trial	rdfs class	2027-01-01	
+square:Address:locality	skos:exactMatch		stripe:address:town	semapv:ManualMappingCuration	trial	rdf property	2027-01-01	planted mistake
