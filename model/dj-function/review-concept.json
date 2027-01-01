@@ -1,9 +1,0 @@
-{
-    "ID": "review-concept",
-    "djClassName": "org.dashjoin.function.Invoke",
-    "type": "write",
-    "roles": [
-        "admin"
-    ],
-    "expression-pointer": "expression.jsonata"
-}

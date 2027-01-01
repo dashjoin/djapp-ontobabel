@@ -1,0 +1,55 @@
+(
+  /* OpenAPI or JSON Schema -> one source with classes and properties: {'doc': ..., 'url': ..., 'sources': the rows of this URL}.
+     Inline objects become dotted names up to three levels. allOf is merged and its references are the parents */
+  $doc := doc;
+  $url := url ? url : 'https://example.com/schema.json';
+  $row := sources[0];
+  $name := function($ref) { $replace($ref, /^.*\//, '') };
+  $slug := function($t) { $replace($replace($lowercase($t), /[^a-z0-9]+/, '-'), /^-|-$/, '') };
+  $kind := function($p) {
+    $exists($p.type) ? ($type($p.type) = 'array' ? $join($p.type[$ != 'null'], '|') : $p.type) :
+    $exists($p.`$ref`) ? 'reference' : $exists($p.allOf) ? 'object' : ($exists($p.anyOf) or $exists($p.oneOf)) ? 'variant'
+  };
+  $refs := function($p) { $distinct([$p.`$ref`, $p.items.`$ref`, $p.allOf.`$ref`, $p.anyOf.`$ref`, $p.oneOf.`$ref`]) };
+  $schemas := $exists($doc.components.schemas) ? $doc.components.schemas : $merge([$doc.definitions, $doc.`$defs`]);
+
+  /* whose API it is: the address of the company or the API, else of the file */
+  $site := [$doc.info.contact.url, $doc.servers.url[$contains($, '//')], $doc.host ? 'https://' & $doc.host, $url][$exists($)][0];
+  $domain := $split($split($replace($site, /^[a-z]+:\/*/, ''), /[\/:]/)[0], '.')[[-2..-1]];
+  $key := $slug($domain[0]);
+  /* spelled as in the texts of the file: PayPal, not Paypal */
+  $texts := $join([$doc.info.title, $doc.info.description, $doc.servers.description, $doc.info.contact.name], ' ');
+  $at := $length($substringBefore($lowercase($texts), $key));
+  $brand := $contains($lowercase($texts), $key) ? $substring($texts, $at, $length($key)) : $uppercase($substring($key, 0, 1)) & $substring($key, 1);
+  $brand := $brand = $key ? $uppercase($substring($key, 0, 1)) & $substring($key, 1) : $brand;
+  $title := $doc.info.title ? $doc.info.title : $doc.title ? $doc.title : $replace($url, /^.*\//, '');
+  $title := $contains($lowercase($title), $lowercase($brand)) ? $title : $brand & ' ' & $title;
+  $rest := $slug($replace($replace($lowercase($title), $lowercase($brand), ''), /\bapi\b/, ''));
+  $id := $row ? $row.id : $key & ($rest ? '-' & $rest : '');
+
+  $props := function($x, $depth) {
+    $depth > 4 ? {} : $merge([
+      $x.allOf.($exists(`$ref`) ? $props($lookup($schemas, $name(`$ref`)), $depth + 1) : $props($, $depth + 1)),
+      $x.properties
+    ])
+  };
+  $walk := function($p, $required, $prefix, $depth) {
+    $each($p, function($v, $k) {(
+      $inner := $v.type = 'array' ? $v.items : $v;
+      [
+        {'name': $prefix & $k, 'type': $kind($v), 'required': $k in $required, 'description': $v.description, 'targets': $join($refs($v).($id & ':' & $name($)), ' ')},
+        $depth < 3 and $exists($inner.properties) ? $walk($inner.properties, $inner.required, $prefix & $k & '.', $depth + 1)
+      ]
+    )}).$
+  };
+  {
+    'publisher': {'id': $row.publisher ? $row.publisher : $key, 'name': $brand, 'website': 'https://' & $join($domain, '.')},
+    'source': {'id': $id, 'publisher': $row.publisher ? $row.publisher : $key, 'title': $title, 'format': 'openapi', 'url': $url,
+      'version': $string($doc.info.version), 'license': $doc.info.license.name},
+    'class': [$each($schemas, function($x, $n) { {'id': $id & ':' & $n, 'name': $n, 'description': $x.description, 'parents': $join($x.allOf.`$ref`.($id & ':' & $name($)), ' '), 'deprecated': $x.deprecated = true} })],
+    'property': [$each($schemas, function($x, $n) {(
+      $c := $id & ':' & $n;
+      $walk($props($x, 0), $append($x.required, $x.allOf.required), '', 1).$merge([{'id': $c & ':' & name, 'class': $c}, $])
+    )}).$]
+  }
+)

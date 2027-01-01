@@ -1,0 +1,68 @@
+{
+    "ID": "Sources",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "title": "Sources"
+        },
+        "children": [
+            {
+                "widget": "markdown",
+                "markdown": "# Sources\nAdd the web address of an OpenAPI or JSON Schema file (JSON or YAML) or of an ontology in JSON-LD. Title, publisher and version come from the file."
+            },
+            {
+                "widget": "button",
+                "text": "Add",
+                "title": "Add a source",
+                "card": true,
+                "roles": [
+                    "admin"
+                ],
+                "onClick": "($r := $call('load', {'urls': [form.url]}); $refresh(); $r)",
+                "schema": {
+                    "type": "object",
+                    "required": [
+                        "url"
+                    ],
+                    "properties": {
+                        "url": {
+                            "type": "string",
+                            "title": "Web address",
+                            "class": "col-span-12"
+                        }
+                    }
+                }
+            },
+            {
+                "widget": "table",
+                "title": "Sources",
+                "expression-pointer": "sources.jsonata",
+                "columns": [
+                    "source",
+                    "publisher",
+                    "format",
+                    "version",
+                    "classes",
+                    "properties",
+                    "linked classes",
+                    "loaded",
+                    "id"
+                ],
+                "schema": {
+                    "properties": {
+                        "id": {
+                            "hidden": true
+                        },
+                        "loaded": {
+                            "format": "date-time"
+                        }
+                    }
+                },
+                "actions": {
+                    "Load again": "($r := $call('load', {'sources': [selected.id]}); $refresh(); $r)",
+                    "Remove": "$confirm('Remove the selected sources with all their links and decisions?') ? (selected.$call('remove-source', {'source': id}); $refresh(); $count(selected) & ' removed')"
+                }
+            }
+        ]
+    }
+}

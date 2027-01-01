@@ -1,0 +1,25 @@
+{
+    "ID": "Groups",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "title": "Groups"
+        },
+        "children": [
+            {
+                "widget": "html",
+                "html-pointer": "hero.html",
+                "context": "$query('postgres', 'stats')"
+            },
+            {
+                "widget": "table",
+                "title": "What is it called elsewhere?",
+                "expression-pointer": "groups.jsonata"
+            },
+            {
+                "widget": "markdown",
+                "markdown": "Each row is a group of classes that mean the same. It is named after its hub, the class with the most links. Links to review are only suggestions: **the same name is not proof of the same meaning.** [Review them](/page/Review) or look at the [network](/page/Network)."
+            }
+        ]
+    }
+}

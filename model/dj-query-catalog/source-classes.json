@@ -1,0 +1,15 @@
+{
+    "ID": "source-classes",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "source": {
+            "type": "string",
+            "sample": "stripe"
+        }
+    }
+}

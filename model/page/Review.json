@@ -1,0 +1,77 @@
+{
+    "ID": "Review",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "title": "Review"
+        },
+        "children": [
+            {
+                "widget": "markdown",
+                "markdown": "# Review\nDo these mean the same? Approve or reject, best suggestions first. Approving two classes also approves their properties with the same name; the other properties then appear in the second table. After a rejection, the next best partner is suggested."
+            },
+            {
+                "widget": "table",
+                "title": "Classes",
+                "expression-pointer": "classes.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "actions": {
+                    "Approve": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
+                    "Reject": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
+                }
+            },
+            {
+                "widget": "table",
+                "title": "Properties of approved classes",
+                "expression-pointer": "properties.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "actions": {
+                    "Approve": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
+                    "Reject": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
+                }
+            },
+            {
+                "widget": "table",
+                "title": "Decided classes",
+                "expression-pointer": "decided.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "actions": {
+                    "Take back": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
+                }
+            },
+            {
+                "widget": "table",
+                "title": "Decided properties",
+                "expression-pointer": "decidedProperties.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "actions": {
+                    "Take back": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
+                }
+            }
+        ]
+    }
+}

@@ -8,6 +8,9 @@
         "upload/init.sql"
     ],
     "tables": {
+        "publisher": {
+            "dj-label": "${name}"
+        },
         "source": {
             "properties": {
                 "publisher": {
@@ -24,11 +27,11 @@
                 "children": [
                     {
                         "widget": "markdown",
-                        "markdown-pointer": "markdown-2.md"
+                        "markdown-pointer": "source.md"
                     },
                     {
                         "widget": "display",
-                        "display": "{'format': value.format, 'standing': value.standing, 'version': value.version, 'license': value.license, 'loaded': value.loaded_at, 'original': {'href': value.url, 'label': 'Open the published file'}}",
+                        "display": "{'format': value.format, 'version': value.version, 'license': value.license, 'loaded': value.loaded_at, 'original': {'href': value.url, 'label': 'Open the published file'}}",
                         "schema": {
                             "properties": {
                                 "loaded": {
@@ -39,27 +42,33 @@
                     },
                     {
                         "widget": "table",
-                        "title": "Structures",
-                        "columns": [
-                            "concept",
-                            "structure",
-                            "kind",
-                            "fields",
-                            "description"
+                        "title": "Classes",
+                        "expression-pointer": "sourceClasses.jsonata"
+                    },
+                    {
+                        "widget": "edit",
+                        "title": "Correct the details",
+                        "roles": [
+                            "admin"
                         ],
-                        "expression": "( $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} }; $query('postgres', 'source-structures', {'source': value.id}).{'structure': $link('structure', id, name), 'concept': concept, 'kind': kind, 'fields': fields, 'description': description} )"
+                        "noDelete": true,
+                        "columns": [
+                            "title",
+                            "publisher",
+                            "license"
+                        ]
                     }
                 ]
             }
         },
-        "structure": {
+        "class": {
             "properties": {
                 "source": {
                     "ref": "dj/postgres/source/id",
                     "displayWith": "fk"
                 }
             },
-            "dj-label": "${name}",
+            "dj-label": "${name} (${source})",
             "instanceLayout": {
                 "widget": "page",
                 "frame": {
@@ -68,176 +77,190 @@
                 "children": [
                     {
                         "widget": "markdown",
-                        "markdown-pointer": "markdown-1.md"
+                        "markdown-pointer": "class.md"
                     },
                     {
                         "widget": "display",
-                        "display": "{'source': {'href': '/resource/postgres/source/' & value.source, 'label': $read('postgres', 'source', value.source).title}, 'kind': value.kind, 'id': value.id}"
+                        "display": "{'source': {'href': '/resource/postgres/source/' & value.source, 'label': $read('postgres', 'source', value.source).title}, 'id': value.id, 'IRI': value.iri, 'parent classes': value.parents, 'deprecated': value.deprecated ? 'yes, by its publisher'}"
                     },
                     {
                         "widget": "table",
-                        "title": "Fields",
-                        "columns": [
-                            "field",
-                            "meaning",
-                            "type",
-                            "required",
-                            "description"
+                        "title": "Same as",
+                        "expression-pointer": "same.jsonata"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Properties",
+                        "expression-pointer": "properties.jsonata"
+                    },
+                    {
+                        "widget": "variable",
+                        "title": "Compare side by side",
+                        "card": true,
+                        "text": "Compare",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "compare": {
+                                    "type": "array",
+                                    "title": "Classes",
+                                    "widget": "multi select",
+                                    "class": "col-span-12",
+                                    "options": "$query('postgres', 'group-classes', {'class': value.id}).{'label': name & ' (' & source & ')', 'value': id}"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Comparison",
+                        "if": "$count(variable.compare) > 0",
+                        "expression-pointer": "compare.jsonata"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Class links",
+                        "expression-pointer": "classLinks.jsonata",
+                        "schema": {
+                            "properties": {
+                                "link": {
+                                    "hidden": true
+                                }
+                            }
+                        },
+                        "actions": {
+                            "Approve": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
+                            "Reject": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)",
+                            "Take back": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
+                        }
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Property links",
+                        "expression-pointer": "propertyLinks.jsonata",
+                        "schema": {
+                            "properties": {
+                                "link": {
+                                    "hidden": true
+                                }
+                            }
+                        },
+                        "actions": {
+                            "Approve": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
+                            "Reject": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)",
+                            "Take back": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
+                        }
+                    },
+                    {
+                        "widget": "button",
+                        "text": "Link class",
+                        "title": "Link another class by hand",
+                        "card": true,
+                        "class": "md:col-span-6",
+                        "roles": [
+                            "admin"
                         ],
-                        "expression": "$query('postgres', 'structure-fields', {'structure': value.id}).{'field': field, 'meaning': meaning, 'type': type, 'required': required, 'description': description}"
+                        "onClick": "($r := $call('link', {'table': 'class_link', 'a': value.id, 'b': form.other}); $refresh(); $r)",
+                        "schema": {
+                            "type": "object",
+                            "required": [
+                                "other"
+                            ],
+                            "properties": {
+                                "other": {
+                                    "title": "Same as",
+                                    "class": "col-span-12",
+                                    "ref": "dj/postgres/class/id"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "widget": "button",
+                        "text": "Link property",
+                        "title": "Link two properties by hand",
+                        "card": true,
+                        "class": "md:col-span-6",
+                        "roles": [
+                            "admin"
+                        ],
+                        "onClick": "($r := $call('link', {'table': 'property_link', 'a': form.property, 'b': form.other}); $refresh(); $r)",
+                        "schema": {
+                            "type": "object",
+                            "required": [
+                                "property",
+                                "other"
+                            ],
+                            "properties": {
+                                "property": {
+                                    "title": "Property",
+                                    "widget": "select",
+                                    "class": "col-span-12",
+                                    "options": "$distinct($query('postgres', 'property-names', {'class': value.id}).{'label': name, 'value': id})"
+                                },
+                                "other": {
+                                    "title": "Same as",
+                                    "widget": "select",
+                                    "class": "col-span-12",
+                                    "options": "$query('postgres', 'group-classes', {'class': value.id}).($c := $; $distinct($query('postgres', 'property-names', {'class': id}).{'label': name & ' (' & $c.source & ', ' & $c.name & ')', 'value': id}))"
+                                }
+                            }
+                        }
                     }
                 ]
             }
         },
-        "structure_link": {
+        "property": {
             "properties": {
-                "structure": {
-                    "ref": "dj/postgres/structure/id",
-                    "displayWith": "fk"
-                },
-                "target": {
-                    "ref": "dj/postgres/structure/id",
-                    "displayWith": "fk"
-                }
-            }
-        },
-        "field": {
-            "properties": {
-                "source": {
-                    "ref": "dj/postgres/source/id",
-                    "displayWith": "fk"
-                },
-                "structure": {
-                    "ref": "dj/postgres/structure/id",
+                "class": {
+                    "ref": "dj/postgres/class/id",
                     "displayWith": "fk"
                 }
             },
-            "dj-label": "${path}"
-        },
-        "field_target": {
-            "properties": {
-                "field": {
-                    "ref": "dj/postgres/field/id",
-                    "displayWith": "fk"
-                },
-                "target": {
-                    "ref": "dj/postgres/structure/id",
-                    "displayWith": "fk"
-                }
-            }
-        },
-        "concept_relation": {
-            "properties": {
-                "concept": {
-                    "ref": "dj/postgres/concept/id",
-                    "displayWith": "fk"
-                }
-            },
-            "dj-label": "${name}"
-        },
-        "structure_match": {
-            "properties": {
-                "concept": {
-                    "ref": "dj/postgres/concept/id",
-                    "displayWith": "fk"
-                },
-                "structure": {
-                    "ref": "dj/postgres/structure/id",
-                    "displayWith": "fk"
-                }
-            }
-        },
-        "field_match": {
-            "properties": {
-                "relation": {
-                    "ref": "dj/postgres/concept_relation/id",
-                    "displayWith": "fk"
-                },
-                "field": {
-                    "ref": "dj/postgres/field/id",
-                    "displayWith": "fk"
-                }
-            }
-        },
-        "publisher": {
-            "dj-label": "${name}"
-        },
-        "concept": {
-            "dj-label": "${name}",
+            "dj-label": "${name} (${class})",
             "instanceLayout": {
                 "widget": "page",
+                "frame": {
+                    "title": "${value.name}"
+                },
                 "children": [
                     {
                         "widget": "markdown",
-                        "markdown-pointer": "markdown.md"
+                        "markdown-pointer": "property.md"
+                    },
+                    {
+                        "widget": "display",
+                        "display": "{'class': {'href': '/resource/postgres/class/' & $encodeUrlComponent(value.class), 'label': value.class}, 'type': value.type, 'refers to': value.targets, 'required': value.required, 'IRI': value.iri}"
                     },
                     {
                         "widget": "table",
-                        "title": "Perspectives",
-                        "expression-pointer": "expression.jsonata"
-                    },
-                    {
-                        "widget": "table",
-                        "title": "Structures",
-                        "schema": {
-                            "properties": {
-                                "match_id": {
-                                    "hidden": true
-                                },
-                                "reviewed_by": {
-                                    "title": "reviewed by"
-                                }
-                            }
-                        },
-                        "actions": {
-                            "Confirm": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'confirmed'}); $refresh())",
-                            "Reject": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'rejected'}); $refresh())",
-                            "False friend": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'false friend'}); $refresh())",
-                            "Reset": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'suggested'}); $refresh())"
-                        },
-                        "columns": [
-                            "status",
-                            "structure",
-                            "score",
-                            "reason",
-                            "reviewed_by",
-                            "source",
-                            "match_id"
-                        ],
-                        "expression-pointer": "expression-1.jsonata"
-                    },
-                    {
-                        "widget": "table",
-                        "title": "Fields",
-                        "schema": {
-                            "properties": {
-                                "match_id": {
-                                    "hidden": true
-                                },
-                                "found_by": {
-                                    "title": "found by"
-                                }
-                            }
-                        },
-                        "actions": {
-                            "Confirm": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'confirmed'}); $refresh())",
-                            "Reject": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'rejected'}); $refresh())",
-                            "False friend": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'false friend'}); $refresh())",
-                            "Reset": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'suggested'}); $refresh())"
-                        },
-                        "columns": [
-                            "status",
-                            "meaning",
-                            "field",
-                            "found_by",
-                            "description",
-                            "match_id"
-                        ],
-                        "expression-pointer": "expression-2.jsonata"
+                        "title": "Same as",
+                        "expression": "( $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} }; $id := value.id; $query('postgres', 'property-links')[id1 = $id or id2 = $id].{'property': id1 = $id ? $link('property', id2, name2) : $link('property', id1, name1), 'source': id1 = $id ? source2 : source1, 'status': status, 'reason': reason} )"
                     }
-                ],
-                "frame": {
-                    "title": "${value.name}"
+                ]
+            }
+        },
+        "class_link": {
+            "properties": {
+                "class1": {
+                    "ref": "dj/postgres/class/id",
+                    "displayWith": "fk"
+                },
+                "class2": {
+                    "ref": "dj/postgres/class/id",
+                    "displayWith": "fk"
+                }
+            }
+        },
+        "property_link": {
+            "properties": {
+                "property1": {
+                    "ref": "dj/postgres/property/id",
+                    "displayWith": "fk"
+                },
+                "property2": {
+                    "ref": "dj/postgres/property/id",
+                    "displayWith": "fk"
                 }
             }
         }

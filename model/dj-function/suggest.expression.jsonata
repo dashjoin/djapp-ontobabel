@@ -1,0 +1,7 @@
+(
+  /* Looks for links between classes, then between the properties of linked classes. Decisions stay as they are */
+  $query('postgres', 'clear-suggestions');
+  $query('postgres', 'suggest-class-links');
+  $query('postgres', 'suggest-property-links');
+  'Suggestions updated'
+)

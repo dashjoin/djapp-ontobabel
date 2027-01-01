@@ -1,0 +1,15 @@
+{
+    "ID": "delete-source",
+    "type": "write",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "source": {
+            "type": "string",
+            "sample": "x"
+        }
+    }
+}

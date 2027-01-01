@@ -1,17 +1,11 @@
 (
-  /* A person's decision on matches: {'table': 'structure_match' | 'field_match', 'ids': [...], 'status': ...}.
-     Deciding on a structure also decides on its fields that are still suggested */
-  $allowed := ['confirmed', 'rejected', 'false friend', 'suggested'];
-  $status := status;
-  $table := table;
-  $not($status in $allowed) ? $error('Unknown status') :
-  $not($table in ['structure_match', 'field_match']) ? $error('Unknown table') :
+  /* A person's decision on links: {'table': 'class_link' | 'property_link', 'ids': [...], 'status': 'approved' | 'rejected' | 'suggested'}. suggested takes a decision back */
+  $not(status in ['approved', 'rejected', 'suggested']) ? $error('Unknown status') :
+  $not(table in ['class_link', 'property_link']) ? $error('Unknown table') :
   (
-    $review := $status = 'suggested' ? {'status': $status, 'reviewed_by': null, 'reviewed_at': null}
-      : {'status': $status, 'reviewed_by': $djUser(), 'reviewed_at': $now()};
-    $fields := $table = 'structure_match' ? ids.$query('postgres', 'fields-of-match', {'match': $}).match_id;
-    ids.$update('postgres', $table, $, $review);
-    $fields.$update('postgres', 'field_match', $, $review);
-    $count(ids) & ' reviewed'
+    $decision := {'ids': $string([ids]), 'status': status, 'user': status = 'suggested' ? '' : $djUser()};
+    table = 'class_link' ? $query('postgres', 'review-class-links', $decision) : $query('postgres', 'review-property-links', $decision);
+    $call('suggest');
+    $count(ids) & (status = 'suggested' ? ' taken back' : ' ' & status)
   )
 )

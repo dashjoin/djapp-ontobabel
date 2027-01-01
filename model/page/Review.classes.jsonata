@@ -1,0 +1,4 @@
+(
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $query('postgres', 'class-links')[status = 'suggested'].{'link': link, 'class': $link('class', id1, name1), 'source': source1, 'same as': $link('class', id2, name2), 'in source': source2, 'score': score, 'reason': reason, 'effect': joins}
+)

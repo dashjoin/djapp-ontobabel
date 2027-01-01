@@ -1,12 +1,12 @@
 (
-  /* Writes all decisions to model/dj-config/decisions.jsonl, to be committed to git. {'remove': true} also drops saved decisions
+  /* Writes all sources and decisions to model/dj-config/decisions.jsonl, to be committed to git. {'remove': true} also drops saved entries
      that are not in the database. Without it they are an error: on a new setup, saving before restoring would lose them */
   $c := $call('compare-decisions', {'backup': backup});
-  $c.missing > 0 and $not(remove = true) ? $error($c.missing & ' saved decisions are not in the database. Restore them first, or save and remove them');
+  $c.missing > 0 and $not(remove = true) ? $error($c.missing & ' saved entries are not in the database. Restore them first, or save and remove them');
   $text := $join($c.lines, '\n') & '\n';
   $c.unsaved + $c.missing = 0 ? 'Nothing to save' : (
     $c.exists ? $update('config', 'dj-config', $c.id, {'string': $text})
       : $create('config', 'dj-config', {'ID': $c.id, 'string': $text, 'string-pointer': 'jsonl'});
-    $count($c.lines) & ' decisions saved. Commit model/dj-config/' & $c.id & '.jsonl to share them'
+    $count($c.lines) & ' entries saved. Commit model/dj-config/' & $c.id & '.jsonl to share them'
   )
 )

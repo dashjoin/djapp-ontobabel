@@ -18,9 +18,12 @@
 [data-slot=table] a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #9cc4c6; }
 [data-slot=table] a:hover { text-decoration-color: currentColor; }
 /* what a row is about */
-[data-widget=table] td[data-column=concept], [data-widget=table] td[data-column=meaning] { font-weight: 600; }
+[data-widget=table] td[data-column=group], [data-widget=table] td[data-column=class], [data-widget=table] td[data-column=property] { font-weight: 600; }
+/* the other names are what the app is about: show them all */
+[data-widget=table] td[data-column="also called"], [data-widget=table] td[data-column="also called"] * { white-space: normal; overflow: visible; max-width: none; }
+[data-widget=table] td[data-column="also called"] { min-width: 22rem; }
 
-/* the head of the map: the floors of a tower, each in its own length */
+/* the head of the start page: the floors of a tower, each in its own length */
 .ob-hero {
   color: #ffffff;
   border-radius: 12px;

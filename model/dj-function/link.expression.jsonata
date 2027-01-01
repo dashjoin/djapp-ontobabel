@@ -1,0 +1,14 @@
+(
+  /* Links two classes or two properties by hand: {'table': 'class_link' | 'property_link', 'a': id, 'b': id} */
+  $kind := $lookup({'class_link': 'class', 'property_link': 'property'}, table);
+  $exists($kind) ? true : $error('Unknown table');
+  $a := $read('postgres', $kind, a);
+  $b := $read('postgres', $kind, b);
+  $exists($a.id) and $exists($b.id) ? true : $error('Choose two entries from the lists');
+  a = b ? $error('Something is always the same as itself');
+  $ids := a < b ? [a, b] : [b, a];
+  $id := $join($ids, ' = ');
+  $exists($all('postgres', table)[id = $id]) ? true : $create('postgres', table, {'id': $id, $kind & '1': $ids[0], $kind & '2': $ids[1], 'status': 'suggested', 'reason': 'added by hand'});
+  $call('review', {'table': table, 'ids': [$id], 'status': 'approved'});
+  'Linked'
+)

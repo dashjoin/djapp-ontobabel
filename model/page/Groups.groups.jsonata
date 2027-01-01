@@ -1,0 +1,5 @@
+(
+  /* one row per group, so more sources never mean more columns */
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $query('postgres', 'groups').{'group': $link('class', hub, name & ' (' & source & ')'), 'also called': also ? also : 'the same everywhere', 'sources': sources, 'classes': classes, 'approved': approved, 'to review': open}
+)

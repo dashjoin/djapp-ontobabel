@@ -1,0 +1,15 @@
+{
+    "ID": "group-classes",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "class": {
+            "type": "string",
+            "sample": "stripe:address"
+        }
+    }
+}

@@ -1,0 +1,1 @@
+UPDATE property_link SET status = ${status}, reviewed_by = nullif(${user}, ''), reviewed_at = CASE WHEN ${user} <> '' THEN now() END WHERE id IN (SELECT json_array_elements_text(CAST(${ids} AS json)))

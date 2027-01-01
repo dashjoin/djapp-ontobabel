@@ -1,0 +1,9 @@
+{
+    "ID": "suggest-class-links",
+    "type": "write",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql"
+}

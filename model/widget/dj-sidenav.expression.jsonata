@@ -1,13 +1,11 @@
 [
-  {'text': 'The map', 'icon': 'map', 'href': '/page/Map'},
-  {'text': 'Payments', 'icon': 'payments', 'children': [$all('postgres', 'concept')[cluster = 'payments']^(sort).{'text': name, 'icon': 'label', 'href': '/resource/postgres/concept/' & $encodeUrlComponent(id)}]},
-  {'text': 'Buildings', 'icon': 'apartment', 'children': [$all('postgres', 'concept')[cluster = 'buildings']^(sort).{'text': name, 'icon': 'label', 'href': '/resource/postgres/concept/' & $encodeUrlComponent(id)}]},
-  {'text': 'General concepts', 'icon': 'category', 'children': [$all('postgres', 'concept')[$not($exists(cluster)) or cluster = null]^(sort).{'text': name, 'icon': 'label', 'href': '/resource/postgres/concept/' & $encodeUrlComponent(id)}]},
-  {'text': 'Suggested concepts', 'icon': 'lightbulb', 'href': '/page/Suggestions'},
+  {'text': 'Groups', 'icon': 'workspaces', 'href': '/page/Groups'},
+  {'text': 'Network', 'icon': 'hub', 'href': '/page/Network'},
+  {'text': 'Review', 'icon': 'rule', 'href': '/page/Review', 'roles': ['admin']},
+  {'text': 'Sources', 'icon': 'source', 'href': '/page/Sources'},
   {'text': 'Backup', 'icon': 'save', 'href': '/page/Backup', 'roles': ['admin']},
   {'text': 'Explore', 'icon': 'travel_explore', 'children': [
-    {'text': 'Sources', 'icon': 'source', 'href': '/table/postgres/source'},
-    {'text': 'Structures', 'icon': 'schema', 'href': '/table/postgres/structure'},
-    {'text': 'Fields', 'icon': 'list', 'href': '/table/postgres/field'}
+    {'text': 'Classes', 'icon': 'schema', 'href': '/table/postgres/class'},
+    {'text': 'Properties', 'icon': 'list', 'href': '/table/postgres/property'}
   ]}
 ]

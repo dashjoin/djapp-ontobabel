@@ -1,0 +1,7 @@
+{
+    "ID": "source-network",
+    "layout": {
+        "widget": "react-component",
+        "source-pointer": "tsx"
+    }
+}

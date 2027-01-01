@@ -1,0 +1,23 @@
+{
+    "ID": "Network",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "title": "Network"
+        },
+        "children": [
+            {
+                "widget": "markdown",
+                "markdown": "# Network\nEach circle is a source, each line stands for classes that two sources share. Thicker lines mean more links, dashed ones have only suggestions. Click a line to see its links, or a circle to open the source."
+            },
+            {
+                "widget": "source-network"
+            },
+            {
+                "widget": "table",
+                "title": "Connections",
+                "expression-pointer": "connections.jsonata"
+            }
+        ]
+    }
+}

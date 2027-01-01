@@ -1,0 +1,6 @@
+(
+  /* Removes a source with its classes, properties and links: {'source': id} */
+  $query('postgres', 'delete-source', {'source': source});
+  $call('suggest');
+  'Removed'
+)

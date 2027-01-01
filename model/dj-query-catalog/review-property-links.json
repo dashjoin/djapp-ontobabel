@@ -1,0 +1,23 @@
+{
+    "ID": "review-property-links",
+    "type": "write",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "ids": {
+            "type": "string",
+            "sample": "[]"
+        },
+        "status": {
+            "type": "string",
+            "sample": "approved"
+        },
+        "user": {
+            "type": "string",
+            "sample": ""
+        }
+    }
+}

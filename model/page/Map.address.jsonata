@@ -1,9 +1,0 @@
-(
-  /* one row per meaning, one column per source; every name leads to the structure it comes from */
-  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
-  $r := $query('postgres', 'perspectives', {'concept': 'address'});
-  $distinct($r.meaning).(
-    $m := $;
-    $merge([{'meaning': $m}, $r[meaning = $m].{source: fields ? $link('structure', structure_id, fields) : '-'}])
-  )
-)

@@ -1,0 +1,9 @@
+{
+    "ID": "clear-suggestions",
+    "type": "write",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql"
+}

@@ -1,17 +1,13 @@
 (
-  /* Compares the decisions in the database with the saved ones in model/dj-config/decisions.jsonl (one JSON object per line).
-     A decision is a reviewed match, a decided suggestion, or a concept added from a suggestion with its relations.
-     {'backup': ...} names another file, for tests */
+  /* Compares what people entered with the saved state in model/dj-config/decisions.jsonl (one JSON object per line):
+     the sources with their publishers, and the reviewed links. {'backup': ...} names another file, for tests */
   $id := backup ? backup : 'decisions';
   $row := function($table, $r) { $merge([{'table': $table}, $sift($r, function($v, $k) { $k != '_dj_source' and $v != null })]) };
-  $suggestions := $all('postgres', 'concept_suggestion');
-  $concepts := [$suggestions[status = 'on the map'].concept];
   $now := [
-    $suggestions.$row('concept_suggestion', $),
-    $all('postgres', 'concept')[id in $concepts].$row('concept', $),
-    $all('postgres', 'concept_relation')[concept in $concepts].$row('concept_relation', $),
-    $all('postgres', 'structure_match')[status != 'suggested'].$row('structure_match', $),
-    $all('postgres', 'field_match')[status != 'suggested'].$row('field_match', $)
+    $all('postgres', 'publisher').$row('publisher', $),
+    $all('postgres', 'source').$row('source', {'id': id, 'publisher': publisher, 'title': title, 'url': url, 'namespace': namespace, 'license': license}),
+    $all('postgres', 'class_link')[status != 'suggested'].$row('class_link', $),
+    $all('postgres', 'property_link')[status != 'suggested'].$row('property_link', $)
   ];
   $file := $all('config', 'dj-config')[ID = $id];
   $saved := [$split($file.string, '\n')[$ != ''].$parseJson($)];

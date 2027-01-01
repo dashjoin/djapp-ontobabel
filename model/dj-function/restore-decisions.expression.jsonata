@@ -1,6 +1,6 @@
 (
-  /* Brings the saved decisions into the database and looks for matches. A decision in the database stays if it is newer.
-     Works before and after the sources are loaded, and can run again at any time */
+  /* Brings the saved sources and decisions into the database, loads sources that are new here and looks for links.
+     A decision in the database stays if it is newer. Can run again at any time */
   $saved := $call('compare-decisions', {'backup': backup}).saved;
   $of := function($table) { [$saved[table = $table]] };
   $row := function($r) { $sift($r, function($v, $k) { $k != 'table' }) };
@@ -9,20 +9,14 @@
     $old := $all('postgres', $table){id: $};
     $count($rows.(
       $o := $lookup($old, id);
-      $o = null or $not($exists($o)) ? ($create('postgres', $table, $row($)); 1)
+      $not($exists($o)) or $o = null ? ($create('postgres', $table, $row($)); 1)
         : reviewed_at and ($o.reviewed_at ? $o.reviewed_at < reviewed_at : true) ? ($update('postgres', $table, id, $row($)); 1)
     ))
   )};
-  $suggestions := $put('concept_suggestion', $of('concept_suggestion'));
-  /* a concept is only added if it was not dismissed here in the meantime */
-  $added := [$all('postgres', 'concept_suggestion')[status = 'on the map'].concept];
-  $concepts := $put('concept', [$of('concept')[id in $added]]);
-  $put('concept_relation', [$of('concept_relation')[concept in $added]]);
-  $known := [$all('postgres', 'concept').id];
-  $relations := [$all('postgres', 'concept_relation').id];
-  $structures := $put('structure_match', [$of('structure_match')[concept in $known]]);
-  $fields := $put('field_match', [$of('field_match')[relation in $relations]]);
-  /* nothing to match before the sources are loaded */
-  $count($all('postgres', 'source')) > 0 ? $call('suggest-matches');
-  'Restored: ' & $concepts & ' concepts, ' & ($structures + $fields) & ' reviews, ' & $suggestions & ' decisions on suggestions'
+  $put('publisher', $of('publisher'));
+  $sources := $put('source', $of('source'));
+  $links := $put('class_link', $of('class_link')) + $put('property_link', $of('property_link'));
+  $new := [$all('postgres', 'source')[$not(loaded_at)].id];
+  $count($new) > 0 ? $call('load', {'sources': $new}) : $call('suggest');
+  'Restored: ' & $sources & ' sources, ' & $links & ' decisions'
 )

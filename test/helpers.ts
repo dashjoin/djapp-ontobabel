@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { Dashjoin } from '@dashjoin/test';
 
-const db = 'postgres';
+export const db = 'postgres';
 
 /** collects failed backend calls of a page; compare with [] at the end of the test */
 export function failedCalls(page: Page): string[] {
@@ -12,39 +12,34 @@ export function failedCalls(page: Page): string[] {
   return failed;
 }
 
-/**
- * A concept of its own with two structures that the rules match by name, so that tests never review the real matches.
- * The words are unique to the run: no structure of a real source can match them. Everything is deleted after the test.
- */
-export async function testConcept(dj: Dashjoin) {
-  const key = 'zztest' + dj.runId.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const time = '2026-01-01T00:00:00.000Z';
-  const meanings = ['alpha', 'beta', 'gamma'];
-  const concept = { id: key, name: key };
-  const source = { id: `${key}src`, title: `${key} source` };
-  const structures = [`${source.id}:one`, `${source.id}:two`];
-  const structureMatch = (s: string) => `${key}|${s}`;
-  const fieldMatch = (s: string, m: string) => `${key}:${m}|${s}:${key}_${m}`;
+export const call = (dj: Dashjoin, name: string, args: object = {}) => dj.expression(`$call('${name}', $parseJson(${JSON.stringify(JSON.stringify(args))}))`);
+export const rows = async (dj: Dashjoin, query: string, args: object = {}) => [(await dj.query(db, query, args as any)) ?? []].flat() as any[];
+export const review = (dj: Dashjoin, table: string, ids: string[], status: string) => call(dj, 'review', { table, ids, status });
+/** the id of a link: the smaller id comes first */
+export const link = (a: string, b: string) => [a, b].sort((x, y) => (x < y ? -1 : 1)).join(' = ');
+export const statusOf = async (dj: Dashjoin, table: 'class_link' | 'property_link', id: string) =>
+  (await rows(dj, table === 'class_link' ? 'class-links' : 'property-links')).find((l) => l.link === id)?.status;
 
-  await dj.create(db, 'concept', key, { ...concept, type: 'value', description: 'Test data', sort: 999 });
-  for (const [i, m] of meanings.entries()) {
-    await dj.create(db, 'concept_relation', `${key}:${m}`, { id: `${key}:${m}`, concept: key, name: m, target: 'Text', synonyms: key + m, sort: i + 1 });
-  }
-  await dj.create(db, 'source', source.id, { ...source, format: 'openapi', standing: 'application', loaded_at: time });
-  for (const s of structures) {
-    await dj.create(db, 'structure', s, { id: s, source: source.id, name: s.split(':')[1], kind: 'object', field_count: meanings.length, seen_at: time });
-    dj.track(db, 'structure_match', structureMatch(s));
-    for (const m of meanings) {
-      const id = `${s}:${key}_${m}`;
-      await dj.create(db, 'field', id, { id, source: source.id, structure: s, path: `${key}_${m}`, type: 'string', seen_at: time });
-      dj.track(db, 'field_match', fieldMatch(s, m));
-    }
-  }
-  return { key, concept, source, structures, meanings, structureMatch, fieldMatch };
+/** a word of this run with letters only: no class of a real source has it in its name */
+export const word = (dj: Dashjoin) => 'zztest' + [...dj.runId.toLowerCase()].map((c) => (/[0-9]/.test(c) ? 'ghijklmnop'[+c] : c)).join('').replace(/[^a-z]/g, '') + 'x';
+
+const created: string[] = [];
+
+/** a source of its own publisher with one class. Properties: name or [name, description] */
+export async function testSource(dj: Dashjoin, suffix: string, className: string, properties: (string | [string, string])[], description = 'Test data') {
+  const id = word(dj) + suffix;
+  const cls = `${id}:${className}`;
+  created.push(id);
+  const args = {
+    publisher: JSON.stringify({ id, name: id }),
+    source: JSON.stringify({ id, publisher: id, title: id, format: 'openapi', url: `https://example.com/${id}.json` }),
+    classes: JSON.stringify([{ id: cls, name: className, description }]),
+    properties: JSON.stringify(properties.map((p) => (typeof p === 'string' ? [p, ''] : p)).map(([name, text]) => ({ id: `${cls}:${name}`, class: cls, name, type: 'string', description: text }))),
+  };
+  await dj.expression(`$query('${db}', 'write-source', $parseJson(${JSON.stringify(JSON.stringify(args))}))`);
+  return cls;
 }
 
-/** all matches of a concept: id -> record */
-export async function matches(dj: Dashjoin, table: 'structure_match' | 'field_match', concept: string): Promise<Record<string, any>> {
-  const rows = await dj.expression(`[$all('${db}', '${table}')[$contains(id, '${concept}')]]`);
-  return Object.fromEntries((rows ?? []).map((r: any) => [r.id, r]));
+export async function removeTestSources(dj: Dashjoin) {
+  for (const source of created.splice(0)) await call(dj, 'remove-source', { source });
 }

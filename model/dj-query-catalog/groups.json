@@ -1,0 +1,9 @@
+{
+    "ID": "groups",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql"
+}

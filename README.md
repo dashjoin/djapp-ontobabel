@@ -2,28 +2,35 @@
 
 **One domain, many languages.**
 
-![Overview: schema.org says addressLocality, PayPal admin_area_2 and Stripe city, and all mean the city of an address. Stripe and PayPal both say payout, but mean different things. OntoBabel loads the models, suggests matches, lets people review them and shares one map.](docs/images/overview.svg)
+![Overview: schema.org says addressLocality, PayPal admin_area_2 and Stripe city, and all mean the city of an address, so they are linked directly. Stripe and PayPal both say payout, but mean different things. You add web addresses, OntoBabel suggests links, people review them, and everyone can look up what something is called elsewhere.](docs/images/overview.svg)
 
-Every system already has an ontology: an API, a database schema and an OWL file each describe what an "address" or a "refund" is. OntoBabel reads these models as they are and shows on a shared map how they fit together. Nobody has to give up their own model.
+Every system already has an ontology: an API and an OWL file each describe what an "address" or a "refund" is. OntoBabel reads these models as they are and links them **directly to each other**. It adds no vocabulary of its own, and nobody has to give up their model.
 
 OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.
 
-**Status:** proof of concept with 12 concepts across 12 sources in two clusters: **payments** (Refund, Dispute, Payout) and **buildings** (Site, Building, Floor, Room, Zone, Data point). Address, Person and Customer belong to both. The idea, the plan and the open questions are in the [design](docs/ontobabel-design.md).
+**Status:** proof of concept with 12 sources about payments, people and buildings. The idea and the open questions are in the [design](docs/ontobabel-design.md).
 
 ## What it shows
 
-| Meaning | schema.org | PayPal Orders | Stripe |
-|---|---|---|---|
-| street | `streetAddress` | `address_line_1` | `line1` |
-| city | `addressLocality` | `admin_area_2` | `city` |
-| state or region | `addressRegion` | `admin_area_1` | `state` |
+| Stripe | Also called |
+|---|---|
+| `line1` | `address_line_1` (PayPal), `addressLine1` (RealEstateCore) |
+| `city` | `admin_area_2` (PayPal), `addressLocality` (schema.org), `locality` (vCard) |
+| `state` | `addressRegion` (schema.org), `region` (vCard, RealEstateCore) |
 
-- **The map**: which concept occurs in which source, one map per cluster
-- **Concept pages**: the names each source uses for the same meaning, and the matches to review
-- **Suggested concepts**: names that recur across publishers and may be worth adding to the map
-- **Structure and source pages**: the fields of a structure, and what a source contributes to the map
+- **Groups**: classes that mean the same, named after the class with the most links
+- **Network**: which sources are connected, and how strongly. Hubs such as schema.org and Stripe show up by themselves
+- **Class pages**: one row per property with all its other names, and a side-by-side comparison with classes you choose
+- **Review**: suggested links to approve or reject
 
-The app suggests matches, and a person confirms them, because names mislead: a Stripe payout goes to the business itself, while PayPal Payouts pay other people.
+The app suggests links, and a person decides, because names mislead: a Stripe payout goes to the business itself, while PayPal Payouts pay other people.
+
+## What you enter
+
+1. **Web addresses** of APIs and ontologies
+2. **Decisions** on suggested links, and links you add by hand
+
+Everything else comes from the published files.
 
 ## Sources
 
@@ -66,7 +73,7 @@ Set these environment variables for the platform, then start it:
 | `DASHJOIN_DATABASE_POSTGRES_URL` | only if the database is not at `jdbc:postgresql://localhost:5432/postgres`, e.g. when the platform runs in Docker |
 | `DJ_ADMIN_PASS` | password of the first user, `admin`. Only used if this folder has no `djusers.properties` yet |
 
-The [Dashjoin installation guide](https://dashjoin.github.io/platform/latest/installation/) describes the ways to run the platform. On the first start, the app creates its tables and the first ten concepts.
+The [Dashjoin installation guide](https://dashjoin.github.io/platform/latest/installation/) describes the ways to run the platform. On the first start, the app creates its tables.
 
 ### 3. Create `.env`
 
@@ -80,78 +87,61 @@ DASHJOIN_PASSWORD=<password of admin>
 
 ### 4. Load the data
 
-Run the two loaders. Then restore the saved decisions, which also looks for matches. This takes a few seconds:
+The list of sources and the decisions are saved in this repository. Restore them, which also downloads the sources and looks for links. This takes about 20 seconds:
 
 ```bash
 set -a; . ./.env; set +a
-for f in load-openapi load-rdf restore-decisions; do
-  curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Type: application/json' \
-    -d "{\"expression\": \"\$call('$f')\"}" "$DASHJOIN_BASE_URL/rest/expression" && echo "$f done"
-done
+curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Type: application/json' \
+  -d "{\"expression\": \"\$call('restore-decisions')\"}" "$DASHJOIN_BASE_URL/rest/expression"
 ```
 
-Open <http://localhost:8080/page/Map>. Matches nobody has reviewed yet are suggestions, marked with **?**.
-
-## Reviewing matches
-
-Open a concept, select rows under **Structures** or **Fields** and click a button. Only the role `admin` can review.
-
-| Button | Meaning |
-|---|---|
-| **Confirm** | It is the same concept |
-| **Reject** | It is not |
-| **False friend** | It looks the same but means something else |
-| **Reset** | Take the decision back |
-
-A decision on a structure also decides on those of its fields that are still open.
-
-Loading the data again keeps all decisions. Deleting the database loses those you haven't [saved](#saving-decisions).
-
-## Adding concepts
-
-**Suggested concepts** lists names that two or more publishers use for a structure. Several APIs of one publisher count once. Open the structures and compare them first: the same name can mean something else, and the app can't judge that. Only the role `admin` can decide.
-
-| Button | Meaning |
-|---|---|
-| **Add to the map** | Creates the concept, with the field names the publishers share as its parts, and looks for matches. Needs at least two shared field names |
-| **Dismiss** | Hides the suggestion |
-| **Take back** | Undoes either one, unless matches of the concept have been reviewed |
-
-Concepts that share fewer field names, such as Order, have to be written by hand in [upload/init.sql](upload/init.sql). Added concepts, like all decisions, are stored in the database until you save them.
-
-## Saving decisions
-
-Reviews, added concepts and dismissed suggestions are stored in the database. The page **Backup** (role `admin`) saves them to [model/dj-config/decisions.jsonl](model/dj-config/decisions.jsonl), one decision per line. **Saving is not automatic:** save after reviewing, then commit the file.
-
-| Button | Meaning |
-|---|---|
-| **Save** | Writes all decisions to the file. Refuses if the file has decisions that the database lacks, so that a new setup can't erase them |
-| **Restore** | Brings the decisions from the file into the database. If both have a decision on the same match, the newer one counts. A decision you reset or took back after saving comes back |
-| **Save and remove** | Also removes the saved decisions that are no longer in the database, e.g. after you took back a concept |
-
-After pulling a newer file, click **Restore**. The file contains the user names of the reviewers.
-
-## How matching works
-
-- **Values** such as an address are recognised by their fields: how much of the concept is covered, and how much of the structure is about it.
-- **Entities** such as a refund also need a fitting name, because many structures have an amount and a status.
-- **Parts** such as a floor are recognised by their exact name, because building ontologies give them few fields. Other parts next to them raise the score: a parent or child class, a field of that type, or the same parent class.
-- A field matches by its name or, failing that, by the first words of its description.
-
-The first ten concepts and their search words are written by hand in [upload/init.sql](upload/init.sql). The rules are in `suggest-structures.query.sql` and `suggest-fields.query.sql` in `model/dj-query-catalog`.
+Open <http://localhost:8080/page/Groups>. A **?** marks names that come from links nobody has approved yet.
 
 ## Adding a source
 
-Add an entry to [upload/sources.json](upload/sources.json) and repeat step 4. No tables or pages need to change.
+Open **Sources**, enter the web address of the file and click **Add** (role `admin`). Title, publisher, version and license come from the file where it states them; correct them on the source's page if needed. **Load again** fetches a newer version and keeps all decisions. **Remove** also deletes the decisions on its links.
 
-| `format` | What it reads |
+| Format | What is read |
 |---|---|
-| `openapi` | OpenAPI 3 as JSON |
-| `rdf` | RDFS, OWL and SHACL ontologies as JSON-LD. Also set `namespace` to the start of the ontology's own IRIs, e.g. `https://w3id.org/bot#` |
+| OpenAPI, JSON Schema | Named schemas and their properties, as JSON or YAML. Nested objects become dotted names |
+| RDFS, OWL, SHACL | Classes and properties, as JSON-LD. A file with several ontologies becomes several sources |
 
-Set `cluster` to `payments` or `buildings` to show a source in one map only. Without it, it appears in both. A new cluster also needs a table on the page Map and an entry in the menu.
+An ontology needs to say which class a property belongs to, with a domain, schema.org's `domainIncludes`, an OWL restriction or a SHACL property shape. Properties without a class are not loaded. In vCard that applies to most of them, such as `hasEmail`; its Address is complete.
 
-An ontology needs to say which class a property belongs to, with a domain, schema.org's `domainIncludes`, an OWL restriction or a SHACL property shape. Inherited properties stay with the parent class. Properties without a class are not loaded. In vCard that applies to most of them, such as `hasEmail`; its Address is complete.
+## Reviewing links
+
+Open **Review** or a class page, select rows and click a button (role `admin`).
+
+| Button | Meaning |
+|---|---|
+| **Approve** | They mean the same. For classes, this also approves their properties with the same name; the others stay open for review |
+| **Reject** | They don't. The next best partner is suggested, if there is one |
+| **Take back** | Undoes either one. For classes, links between their properties are open again, too |
+
+"Same as" passes along: if A is the same as B and B the same as C, all three are one group. So one wrong link can join two groups. The column **effect** warns if an approval would join two groups that have approved links already.
+
+If a link is missing, add it by hand at the end of a class page.
+
+## Saving decisions
+
+Sources and decisions are stored in the database. The page **Backup** (role `admin`) saves them to [model/dj-config/decisions.jsonl](model/dj-config/decisions.jsonl), one per line. **Saving is not automatic:** save after reviewing, then commit the file.
+
+| Button | Meaning |
+|---|---|
+| **Save** | Writes all sources and decisions to the file. Refuses if the file has entries that the database lacks, so that a new setup can't erase them |
+| **Restore** | Brings the entries from the file into the database and loads new sources. If both have a decision on the same link, the newer one counts. A decision you took back after saving comes back |
+| **Save and remove** | Also removes saved entries that are no longer in the database, e.g. after you removed a source |
+
+After pulling a newer file, click **Restore**. The file contains the user names of the reviewers.
+
+## How links are found
+
+1. **Names:** two classes of different publishers match if their names are equal, ignoring spelling and endings such as `_details`. If one name is only part of the other (`address`, `PostalAddress`), at least two properties have to match as well. A description can also give the other name: RealEstateCore calls a level "a.k.a. storey".
+2. **One link per class:** each class is linked only to its best partner, preferring classes that many sources share. So hubs emerge, and a group of ten classes needs nine links to review instead of 45.
+3. **Properties** of linked classes match by name, or because the description of one is about the other: PayPal's `admin_area_2` is "a city, town, or village".
+4. **Approved names are learned:** after you link `state` and `region` once, the pair is recognised elsewhere.
+
+The rules are in `suggest-class-links.query.sql` and `suggest-property-links.query.sql` in `model/dj-query-catalog`. They contain no vocabulary of the domain, only lists of technical words to ignore.
 
 ## Tests
 
@@ -162,7 +152,7 @@ set -a; . ./.env; set +a
 DJ_URL=$DASHJOIN_BASE_URL DJ_USER=$DASHJOIN_USER DJ_PASSWORD=$DASHJOIN_PASSWORD npx @dashjoin/test
 ```
 
-They take about half a minute. They review only temporary test data, which is deleted afterwards, but they also load all sources again. Some expect today's field names, so they fail if a publisher renames one. Use an `admin` user, and never run them against a production system.
+They take about a minute. They decide only on temporary test sources, which are removed afterwards, but they also load some real sources again. Some expect today's field names, so they fail if a publisher renames one. Use an `admin` user, and never run them against a production system.
 
 To check the configuration for errors, run `$djLint()` as an expression on the platform.
 
@@ -172,9 +162,9 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 |---|---|
 | `assets` | logo and theme |
 | `docs` | design |
-| `model` | the app: database, functions, queries, pages and menu |
+| `model` | the app: database, functions, queries, pages, menu, saved sources and decisions |
 | `test` | app tests |
-| `upload` | table script and list of sources |
+| `upload` | table script |
 
 Passwords, logins and the key file `model/.secrets.id` stay out of git. Keep it that way: the key decrypts credentials stored in the app.
 

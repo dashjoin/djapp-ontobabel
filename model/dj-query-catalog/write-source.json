@@ -1,0 +1,27 @@
+{
+    "ID": "write-source",
+    "type": "write",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "publisher": {
+            "type": "string",
+            "sample": "{}"
+        },
+        "source": {
+            "type": "string",
+            "sample": "{}"
+        },
+        "classes": {
+            "type": "string",
+            "sample": "[]"
+        },
+        "properties": {
+            "type": "string",
+            "sample": "[]"
+        }
+    }
+}

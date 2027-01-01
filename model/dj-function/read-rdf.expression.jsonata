@@ -1,0 +1,117 @@
+(
+  /* RDFS / OWL / SHACL vocabulary in JSON-LD -> its sources with classes and properties: {'doc': ..., 'url': ..., 'sources': the rows of this URL}.
+     A property gets one row per class it belongs to. A property that names no class is not loaded, because nothing says where it belongs */
+  $doc := doc;
+  $url := url;
+  $rows := sources;
+  $local := function($iri) { $replace($iri, /^.*[:\/#]/, '') };
+  $starts := function($v, $start) { $substring($v, 0, $length($start)) = $start };
+  /* texts can come in many languages: English if there is one */
+  $text := function($v) {(
+    $all := [$v];
+    $en := $all[$type($) = 'object'][`@language` = 'en'][0];
+    $one := $exists($en) ? $en : $all[0];
+    $type($one) = 'object' ? $one.`@value` : $one
+  )};
+  $vocabularies := {'http://www.w3.org/1999/02/22-rdf-syntax-ns#': 'rdf:', 'http://www.w3.org/2000/01/rdf-schema#': 'rdfs:', 'http://www.w3.org/2002/07/owl#': 'owl:',
+    'http://www.w3.org/ns/shacl#': 'sh:', 'http://www.w3.org/2004/02/skos/core#': 'skos:', 'https://schema.org/': 'schema:'};
+  $slug := function($t) { $replace($replace($lowercase($t), /[^a-z0-9]+/, '-'), /^-|-$/, '') };
+  /* JSON-LD with a context shortens names, without one it spells out every IRI */
+  $context := $type($doc) = 'object' ? $doc.`@context` : {};
+  $graph := $type($doc) = 'object' ? $doc.`@graph` : $doc;
+  $iri := function($v) {(
+    $t := $lookup($context, $contains($v, ':') ? $substringBefore($v, ':') : $v);
+    $contains($v, ':') ? ($type($t) = 'string' ? $t & $substringAfter($v, ':') : $v)
+      : $type($t) = 'string' ? $iri($t) : $type($t) = 'object' and $exists($t.`@id`) ? $iri($t.`@id`) : $v
+  )};
+  /* the words of RDF, OWL, SHACL and schema.org in their usual short form */
+  $word := function($v) {(
+    $i := $iri($v);
+    $p := $lookup($vocabularies, $replace($i, /[^#\/]*$/, ''));
+    $p ? $p & $local($i) : $i
+  )};
+  $norm := function($v) {
+    $type($v) = 'array' ? [$v.$norm($)] :
+    $type($v) != 'object' ? $v :
+    $exists($v.`@list`) ? [$v.`@list`.$norm($)] :
+    $merge($each($v, function($x, $k) { {$word($k): $k = '@type' ? [$x.$word($)] : $k = '@id' ? $iri($x) : $norm($x)} }))
+  };
+  $has := function($types, $wanted) { $count($types[$ in $wanted]) > 0 };
+  /* the ontologies in the file, by the start of their class IRIs. Few classes of another ontology are only mentioned, not defined */
+  $found := $graph[$has([`@type`.$word($)], ['rdfs:Class', 'owl:Class'])].$iri(`@id`)[$contains($, ':') and $not($starts($, '_:'))].$replace($, /[^#\/]*$/, '');
+  $sizes := $found{$: $count($)};
+  $largest := $max($each($sizes, function($n) { $n }));
+  $spaces := $count($rows) > 0 ? $rows.{'namespace': namespace, 'row': $} : $each($sizes, function($n, $k) { $n = $largest or ($n >= 5 and $n >= $largest / 10) ? {'namespace': $k} });
+  $headers := $graph[$has([`@type`.$word($)], ['owl:Ontology'])];
+
+  $spaces.(
+    $space := namespace;
+    $row := row;
+    /* http://www.w3.org/2006/vcard/ns# -> www.w3.org, vcard. w3id.org and purl.org only redirect, so there the path says whose it is */
+    $segments := $split($replace($space, /^[a-z]+:\/*|[#\/]$/, ''), '/');
+    $host := $replace($segments[0], /^www\./, '');
+    $path := $segments[[1..20]][$not($ in ['ns', 'ontology', 'schema', 'vocab', 'terms', 'core']) and $not($contains($, /^[0-9.]+$/))];
+    $short := $count($path) > 0 ? $path[-1] : $host;
+    $id := $row ? $row.id : $slug($short);
+    $key := $row.publisher ? $row.publisher : $slug($host in ['w3id.org', 'purl.org'] ? $path[0] : $host);
+    $own := function($i) { $starts($i, $space) };
+    $nodes := $graph[$own($iri(`@id`))].$norm($);
+    $ref := function($v) { $type($v) = 'string' ? $iri($v) : $v.`@id` };
+    $refs := function($v) { [$v.$ref($)] };
+    /* a class, or all classes of a union */
+    $members := function($v) { [$v.($type($) = 'object' and $exists(`owl:unionOf`) ? $refs(`owl:unionOf`) : $ref($))] };
+    /* OWL describes the properties of a class with restrictions, nested in unions and intersections */
+    $restrictions := function($v) {
+      $v[$type($) = 'object'].(
+        $exists(`owl:onProperty`)
+          ? {'property': $ref(`owl:onProperty`), 'ranges': $refs([`owl:someValuesFrom`, `owl:allValuesFrom`, `owl:onClass`, `owl:onDataRange`])}
+          : $restrictions([`owl:unionOf`, `owl:intersectionOf`])
+      )
+    };
+    $classes := $nodes[$has(`@type`, ['rdfs:Class', 'owl:Class'])];
+    $ids := $classes{`@id`: true};
+    $node := $nodes{`@id`: $};
+    $properties := $nodes[$has(`@type`, ['rdf:Property', 'owl:ObjectProperty', 'owl:DatatypeProperty'])];
+    $property := $properties{`@id`: $};
+    /* SHACL lists the properties of a class as shapes, which are nodes of their own */
+    $shapes := $count($classes.`sh:property`) > 0 ? $graph[`@type` ? $has([`@type`.$word($)], ['sh:PropertyShape']) : false].$norm($){`@id`: $} : {};
+    $uses := [
+      $properties.(
+        $p := `@id`;
+        $ranges := [$members(`schema:rangeIncludes`), $members(`rdfs:range`)];
+        $append($members(`schema:domainIncludes`), $members(`rdfs:domain`))[$lookup($ids, $)].{'class': $, 'property': $p, 'ranges': $ranges}
+      ),
+      $classes.(
+        $c := `@id`;
+        [
+          $restrictions([`rdfs:subClassOf`, `owl:equivalentClass`])[$lookup($property, property)].{'class': $c, 'property': property, 'ranges': ranges},
+          $refs(`sh:property`).$lookup($shapes, $).(
+            $path := $refs(`sh:path`)[0];
+            $path and $own($path) ? {'class': $c, 'property': $path, 'ranges': [$refs(`sh:class`), $refs(`sh:datatype`), $refs(`sh:or`.`sh:class`)]}
+          )
+        ]
+      )
+    ];
+    /* a class can have several statements about the same property */
+    $fields := $each($uses{class & ' ' & property: $}, function($u) {(
+      $p := $lookup($node, $u[0].property);
+      $class := $id & ':' & $local($u[0].class);
+      $ranges := $distinct([$u.ranges, $members($p.`rdfs:range`)]);
+      {
+        'id': $class & ':' & $local($u[0].property), 'class': $class,
+        'name': $local($u[0].property), 'iri': $u[0].property, 'type': $join($ranges.$local($), '|'),
+        'description': $text([$p.`rdfs:comment`, $p.`skos:definition`]), 'targets': $join($ranges[$lookup($ids, $)].($id & ':' & $local($)), ' ')}
+    )});
+    /* what the ontology says about itself, if its header is about this namespace */
+    $head := $headers[$starts($iri(`@id`), $replace($space, /[#\/]$/, '')) or ($count($spaces) = 1) or $contains($lowercase($iri(`@id`)), '/' & $lowercase($short))][0].$norm($);
+    $title := $text([$head.`http://purl.org/dc/terms/title`, $head.`http://purl.org/dc/elements/1.1/title`, $head.`rdfs:label`]);
+    {
+      'publisher': {'id': $key, 'name': $host in ['w3id.org', 'purl.org'] ? $path[0] : $host, 'website': 'https://' & $segments[0] & ($host in ['w3id.org', 'purl.org'] ? '/' & $path[0] : '')},
+      'source': {'id': $id, 'publisher': $key, 'title': $title ? $title : $short, 'format': 'rdf', 'url': $url, 'namespace': $space,
+        'version': $string($text($head.`owl:versionInfo`)), 'license': $ref([$head.`http://purl.org/dc/terms/license`][0])},
+      'class': [$classes.{'id': $id & ':' & $local(`@id`), 'name': $local(`@id`), 'iri': `@id`, 'description': $text([`rdfs:comment`, `skos:definition`]),
+        'parents': $join($distinct($refs(`rdfs:subClassOf`)[$lookup($ids, $)].($id & ':' & $local($))), ' '), 'deprecated': $string($text(`owl:deprecated`)) = 'true'}],
+      'property': [$fields]
+    }
+  )
+)

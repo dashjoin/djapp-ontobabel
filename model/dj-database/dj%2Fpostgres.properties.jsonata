@@ -1,0 +1,15 @@
+(
+  /* one row per property, all other names in one cell */
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $r := $query('postgres', 'property-names', {'class': value.id});
+  $distinct($r.id).(
+    $p := $;
+    $rows := $r[id = $p];
+    {'property': $link('property', $p, $rows[0].name), 'also called': $join($distinct($rows[other].other).(
+        $n := $;
+        $same := $rows[other = $n];
+        $n & ' (' & $join($distinct($same.(other_source & (approved ? '' : ' ?'))), ', ') & ')'
+      ), ', '),
+      'type': $rows[0].type, 'inherited from': $rows[0].inherited, 'description': $rows[0].description}
+  )
+)

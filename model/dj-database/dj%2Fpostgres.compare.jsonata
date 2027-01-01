@@ -1,0 +1,16 @@
+(
+  /* this class beside the chosen ones */
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $r := $query('postgres', 'property-names', {'class': value.id});
+  $me := value.name;
+  $chosen := [variable.compare].$read('postgres', 'class', $)[id in $r.other_class];
+  $count($chosen) > 0 ? $distinct($r[other_class in $chosen.id].id).(
+    $p := $;
+    $rows := $r[id = $p];
+    $merge([{$me: $link('property', $p, $rows[0].name)}, $chosen.(
+      $c := $;
+      $n := $distinct($rows[other_class = $c.id].(other & (approved ? '' : ' ?')));
+      {name & ' (' & source & ')': $count($n) > 0 ? $join($n, ', ') : '-'}
+    )])
+  )
+)

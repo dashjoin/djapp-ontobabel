@@ -1,0 +1,4 @@
+(
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $query('postgres', 'source-classes', {'source': value.id}).{'class': $link('class', id, name), 'group': hub ? $link('class', hub, hub_name & ' (' & hub_source & ')') : '-', 'properties': properties, 'deprecated': deprecated ? 'deprecated' : '', 'description': description}
+)

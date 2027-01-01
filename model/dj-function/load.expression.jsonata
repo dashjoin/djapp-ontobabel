@@ -1,0 +1,28 @@
+(
+  /* Loads sources and looks for links: {'urls': [...]} adds new ones, {'sources': [...]} loads known ones again, without both all are loaded again.
+     Everything about a source comes from its file. Titles and publishers that a person has changed stay as they are */
+  $known := $all('postgres', 'source');
+  $wanted := $distinct($exists(urls) ? [urls.$trim($)] : $exists(sources) ? ($s := sources; $known[id in $s].url) : $known.url);
+  $loaded := $wanted.(
+    $url := $;
+    $contains($url, /^(https?:\/\/|file:upload\/)/) ? true : $error('Not a web address: ' & $url);
+    $doc := $contains($url, /\.ya?ml$/) ? $openYaml($url) : $openJson($url);
+    $rows := [$all('postgres', 'source')[url = $url]];
+    $reader := $type($doc) = 'array' or $exists($doc.`@graph`) ? 'rdf'
+      : $exists($doc.components.schemas) or $exists($doc.definitions) or $exists($doc.`$defs`) ? 'openapi'
+      : $error('Neither OpenAPI, JSON Schema nor an ontology in JSON-LD: ' & $url);
+    /* a file can hold several ontologies, so the first time it can become more than one source */
+    $file := {'doc': $doc, 'url': $url, 'sources': $rows};
+    ($reader = 'rdf' ? $call('read-rdf', $file) : $call('read-openapi', $file)).(
+      $count(class) = 0 ? $error('No classes found in ' & $url);
+      $r := $;
+      $old := $rows[id = $r.source.id];
+      $taken := $exists($old) ? false : $exists($all('postgres', 'source')[id = $r.source.id]);
+      $taken ? $error('There is already a source called ' & $r.source.id & '. ' & $url & ' looks like another version of it');
+      $query('postgres', 'write-source', {'source': $string($r.source), 'publisher': $string($r.publisher), 'classes': $string([$r.class]), 'properties': $string([$r.property])});
+      $r.source.id
+    )
+  );
+  $call('suggest');
+  $count($loaded) & ' loaded: ' & $join($loaded, ', ')
+)
