@@ -1,32 +1,42 @@
 {"table":"publisher","id":"adeunis","name":"Adeunis"}
 {"table":"publisher","id":"adyen","name":"Adyen","website":"https://adyen.com"}
+{"table":"publisher","id":"asana","name":"Asana","website":"https://asana.com"}
+{"table":"publisher","id":"atlassian","name":"Atlassian","website":"https://atlassian.com"}
 {"table":"publisher","id":"bot","name":"W3C Linked Building Data","website":"https://w3id.org/bot"}
 {"table":"publisher","id":"brickschema-org","name":"Brick","website":"https://brickschema.org"}
 {"table":"publisher","id":"elsys","name":"ELSYS"}
 {"table":"publisher","id":"github","name":"GitHub","website":"https://github.com"}
 {"table":"publisher","id":"gs1-org","name":"GS1","website":"https://ref.gs1.org"}
+{"table":"publisher","id":"hl7","name":"HL7","website":"https://hl7.org"}
 {"table":"publisher","id":"mclimate","name":"MClimate"}
 {"table":"publisher","id":"milesight","name":"Milesight"}
 {"table":"publisher","id":"paypal","name":"PayPal","website":"https://paypal.com"}
 {"table":"publisher","id":"rec","name":"RealEstateCore","website":"https://w3id.org/rec"}
 {"table":"publisher","id":"schema-org","name":"schema.org","website":"https://schema.org"}
 {"table":"publisher","id":"semiceu","name":"EU SEMIC","website":"https://semiceu.github.io"}
+{"table":"publisher","id":"slack","name":"Slack","website":"https://slack.com"}
 {"table":"publisher","id":"square","name":"Square","website":"https://squareup.com"}
 {"table":"publisher","id":"stripe","name":"Stripe","website":"https://stripe.com"}
+{"table":"publisher","id":"twilio","name":"Twilio","website":"https://twilio.com"}
 {"table":"publisher","id":"w3-org","name":"W3C","website":"https://www.w3.org"}
+{"table":"publisher","id":"xero","name":"Xero","website":"https://xero.com"}
 {"table":"source","id":"adeunis-comfort2","publisher":"adeunis","title":"Adeunis Comfort 2","url":"https://raw.githubusercontent.com/eclipse-thingweb/td-tools/main/python/lorawan/examples/adeunis-comfort2.td.json","license":"EPL-2.0 OR W3C-20150513"}
 {"table":"source","id":"adyen-checkout","publisher":"adyen","title":"Adyen Checkout API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/CheckoutService-v72.json","license":"MIT"}
 {"table":"source","id":"adyen-disputes","publisher":"adyen","title":"Adyen Disputes API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/DisputeService-v30.json","license":"MIT"}
 {"table":"source","id":"adyen-legal-entity-management","publisher":"adyen","title":"Adyen Legal Entity Management API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/LegalEntityService-v4.json","license":"MIT"}
 {"table":"source","id":"adyen-transfers","publisher":"adyen","title":"Adyen Transfers API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/TransferService-v4.json","license":"MIT"}
+{"table":"source","id":"asana","publisher":"asana","title":"Asana API","url":"https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml","license":"Apache 2.0"}
+{"table":"source","id":"atlassian-the-jira-cloud-platform-rest","publisher":"atlassian","title":"Jira Cloud API","url":"https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json","license":"Apache 2.0"}
 {"table":"source","id":"bot","publisher":"bot","title":"BOT","url":"https://w3c-lbd-cg.github.io/bot/bot.jsonld","namespace":"https://w3id.org/bot#","license":"https://creativecommons.org/licenses/by/1.0/"}
 {"table":"source","id":"brick","publisher":"brickschema-org","title":"Brick","url":"https://brickschema.org/schema/Brick.jsonld","namespace":"https://brickschema.org/schema/Brick#","license":"https://github.com/BrickSchema/brick/blob/master/LICENSE"}
 {"table":"source","id":"core-business-vocabulary","publisher":"semiceu","title":"Core Business Vocabulary","url":"https://raw.githubusercontent.com/SEMICeu/Core-Business-Vocabulary/master/releases/2.3.0/shacl/core-business-ap-SHACL.jsonld","license":"CC-BY-4.0"}
 {"table":"source","id":"core-location-vocabulary","publisher":"semiceu","title":"Core Location Vocabulary","url":"https://raw.githubusercontent.com/SEMICeu/Core-Location-Vocabulary/master/releases/2.1.1/shacl/core-location-ap-SHACL.jsonld","license":"CC-BY-4.0"}
 {"table":"source","id":"core-person-vocabulary","publisher":"semiceu","title":"Core Person Vocabulary","url":"https://raw.githubusercontent.com/SEMICeu/Core-Person-Vocabulary/master/releases/2.1.2/shacl/core-person-ap-SHACL.jsonld","license":"CC-BY-4.0"}
+{"table":"source","id":"dcat","publisher":"w3-org","title":"DCAT","url":"https://www.w3.org/ns/dcat3.jsonld","namespace":"http://www.w3.org/ns/dcat#","license":"https://creativecommons.org/licenses/by/4.0/"}
 {"table":"source","id":"elsys-ers-display-co2-lite","publisher":"elsys","title":"ELSYS ERS Display CO2 Lite","url":"https://raw.githubusercontent.com/eclipse-thingweb/td-tools/main/python/lorawan/examples/elsys-ers-display-co2-lite.td.json","license":"EPL-2.0 OR W3C-20150513"}
 {"table":"source","id":"github-v3-rest","publisher":"github","title":"GitHub v3 REST API","url":"https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json","license":"MIT"}
 {"table":"source","id":"gs1","publisher":"gs1-org","title":"GS1 Vocabulary","url":"https://ref.gs1.org/voc/data/gs1Voc.jsonld","namespace":"https://ref.gs1.org/voc/"}
+{"table":"source","id":"hl7-fhir","publisher":"hl7","title":"HL7 FHIR R4","url":"https://hl7.org/fhir/R4/fhir.schema.json","license":"CC0-1.0"}
 {"table":"source","id":"mclimate-pir-mini","publisher":"mclimate","title":"MClimate PIR mini","url":"https://raw.githubusercontent.com/eclipse-thingweb/td-tools/main/python/lorawan/examples/mclimate-pir-mini.td.json","license":"EPL-2.0 OR W3C-20150513"}
 {"table":"source","id":"milesight-em300-zld","publisher":"milesight","title":"Milesight EM300-ZLD","url":"https://raw.githubusercontent.com/eclipse-thingweb/td-tools/main/python/lorawan/examples/milesight-em300-zld.td.json","license":"EPL-2.0 OR W3C-20150513"}
 {"table":"source","id":"paypal-catalog-products","publisher":"paypal","title":"PayPal Catalog Products","url":"https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json"}
@@ -37,6 +47,9 @@
 {"table":"source","id":"paypal-payouts","publisher":"paypal","title":"PayPal Payouts","url":"https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json"}
 {"table":"source","id":"rec","publisher":"rec","title":"RealEstateCore","url":"https://brickschema.org/schema/Brick.jsonld","namespace":"https://w3id.org/rec#"}
 {"table":"source","id":"schema-org","publisher":"schema-org","title":"schema.org","url":"https://schema.org/version/latest/schemaorg-current-https.jsonld","namespace":"https://schema.org/"}
+{"table":"source","id":"slack-web","publisher":"slack","title":"Slack Web API","url":"https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json","license":"MIT"}
 {"table":"source","id":"square","publisher":"square","title":"Square API","url":"https://raw.githubusercontent.com/square/connect-api-specification/master/api.json","license":"Apache 2.0"}
 {"table":"source","id":"stripe","publisher":"stripe","title":"Stripe API","url":"https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json"}
+{"table":"source","id":"twilio","publisher":"twilio","title":"Twilio API","url":"https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json","license":"Apache 2.0"}
 {"table":"source","id":"vcard","publisher":"w3-org","title":"W3C vCard","url":"https://www.w3.org/2006/vcard/ns.jsonld","namespace":"http://www.w3.org/2006/vcard/ns#"}
+{"table":"source","id":"xero-accounting","publisher":"xero","title":"Xero Accounting API","url":"https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml","license":"MIT"}

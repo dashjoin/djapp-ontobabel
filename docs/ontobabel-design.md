@@ -120,7 +120,7 @@ Only two things, both saved to `model/dj-config/decisions.jsonl`:
 1. **Web addresses of sources.** Format, title, publisher and version are derived from the file. People can correct title, publisher and license.
 2. **Decisions on links:** approve, reject, or add one by hand.
 
-Loaded now: Stripe, Square, GitHub, four Adyen and six PayPal APIs, Thing Descriptions of four LoRaWAN sensors, schema.org, GS1, W3C vCard, three EU Core Vocabularies, BOT, Brick and RealEstateCore. The EU vocabularies needed a third reader, because they are SHACL profiles without classes of their own. The sensors name their Brick class themselves. GitHub is about something else than the other sources, so most of its few suggestions are wrong: a job there is a build step, at Square a position. The Siemens Building X APIs may fit in too, but need Siemens' written permission first.
+Loaded now: Stripe, Square, Xero, GitHub, Jira, Asana, Slack, Twilio, four Adyen and six PayPal APIs, Thing Descriptions of four LoRaWAN sensors, HL7 FHIR, schema.org, GS1, DCAT, W3C vCard, three EU Core Vocabularies, BOT, Brick and RealEstateCore. The EU vocabularies needed a third reader, because they are SHACL profiles without classes of their own. The sensors name their Brick class themselves. GitHub is about something else than the other sources, so most of its few suggestions are wrong: a job there is a build step, at Square a position. The Siemens Building X APIs may fit in too, but need Siemens' written permission first.
 
 Files are loaded at run time and not committed.
 
@@ -148,7 +148,7 @@ Files are loaded at run time and not committed.
 
 The rules are described in the [README](../README.md#how-links-are-found). Why they are made this way:
 
-- **Hub and spoke comes from the choice of partner.** Every class gets one link, to the best class that is a better hub than itself. On the current data that makes about 275 links to review in about 145 groups.
+- **Hub and spoke comes from the choice of partner.** Every class gets one link, to the best class that is a better hub than itself. On the current data that makes about 430 links to review in about 210 groups.
 - **There is more than one hub.** schema.org has no refund or dispute, so Stripe and Square are the hubs there. Hubs can change when sources are added: Square took over addresses from Stripe. In buildings it is RealEstateCore.
 - **A hub can lack a property or name it in its own way.** Square calls the state `administrative_district_level_1`. Properties without a partner in the hub are therefore compared with the rest of the group.
 - **No search words.** The earlier version had hand-written synonyms per concept. Now descriptions and approved links provide them. Some pairs are missed until a person adds them, e.g. `room` and BOT's `Space`.

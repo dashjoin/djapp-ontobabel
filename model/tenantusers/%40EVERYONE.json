@@ -1,0 +1,7 @@
+{
+    "ID": "@EVERYONE",
+    "active": true,
+    "roles": [
+        "authenticated"
+    ]
+}

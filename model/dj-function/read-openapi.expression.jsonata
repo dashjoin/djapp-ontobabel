@@ -26,7 +26,7 @@
   $at := $length($substringBefore($lowercase($texts), $key));
   $brand := $contains($lowercase($texts), $key) ? $substring($texts, $at, $length($key)) : $uppercase($substring($key, 0, 1)) & $substring($key, 1);
   $brand := $brand = $key ? $uppercase($substring($key, 0, 1)) & $substring($key, 1) : $brand;
-  $title := $doc.info.title ? $doc.info.title : $doc.title ? $doc.title : $replace($url, /^.*\//, '');
+  $title := $doc.info.title ? $doc.info.title : $doc.title ? $doc.title : $replace($replace($url, /^.*\//, ''), /(\.schema)?\.(json|ya?ml)$/, '');
   $title := $contains($lowercase($title), $lowercase($brand)) ? $title : $brand & ' ' & $title;
   $rest := $slug($replace($replace($lowercase($title), $lowercase($brand), ''), /\bapi\b/, ''));
   $id := $row ? $row.id : $key & ($rest ? '-' & $rest : '');

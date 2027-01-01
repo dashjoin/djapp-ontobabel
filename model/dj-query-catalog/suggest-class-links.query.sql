@@ -5,10 +5,12 @@ WITH c AS MATERIALIZED (
   FROM class k JOIN source s ON s.id = k.source
   -- technical classes that every API has
   WHERE k.deprecated IS NOT TRUE AND k.key NOT IN ('', 'error', 'link', 'link description', 'patch', 'metadata', 'thing', 'class')
+  -- lists of another class, such as Invoices of Invoice
+  AND NOT EXISTS (SELECT 1 FROM class o WHERE o.source = k.source AND o.key = k.key AND lower(k.name) = lower(o.name) || 's')
 ), own AS MATERIALIZED (
   SELECT DISTINCT p.class, p.key FROM property p JOIN c ON c.id = p.class
   -- property names that say nothing about the class
-  WHERE p.name NOT LIKE '%.%' AND p.key NOT IN ('id', 'object', 'link', 'metadata', 'livemode', 'type', 'description', 'name', 'url', 'image', 'deleted', 'sameas', 'status')
+  WHERE p.name NOT LIKE '%.%' AND p.key NOT IN ('id', 'object', 'link', 'metadata', 'livemode', 'type', 'resourcetype', 'description', 'name', 'url', 'image', 'deleted', 'sameas', 'status')
 ), learned AS MATERIALIZED (
   -- different names that a person has linked mean the same elsewhere, too
   SELECT a.key AS a, b.key AS b FROM property_link l JOIN property a ON a.id = l.property1 JOIN property b ON b.id = l.property2 WHERE l.status IN ('approved', 'declared') AND a.key <> b.key

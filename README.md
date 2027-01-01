@@ -8,7 +8,7 @@ Every system already has an ontology: an API and an OWL file each describe what 
 
 OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.
 
-**Status:** proof of concept with 26 sources about payments, people, buildings, devices and software development. The idea and the open questions are in the [design](docs/ontobabel-design.md).
+**Status:** proof of concept with 33 sources about payments, accounting, people, health, buildings, devices, data catalogs and software development. The idea and the open questions are in the [design](docs/ontobabel-design.md).
 
 ## What it shows
 
@@ -40,10 +40,17 @@ Everything else comes from the published files.
 | [PayPal APIs](https://github.com/paypal/paypal-rest-api-specifications): Orders, Payments, Invoicing, Catalog Products, Disputes, Payouts | OpenAPI | Apache-2.0 |
 | [Adyen APIs](https://github.com/Adyen/adyen-openapi): Checkout, Legal Entity Management, Disputes, Transfers | OpenAPI | MIT |
 | [Square API](https://github.com/square/connect-api-specification) | OpenAPI | Apache-2.0 |
+| [Xero Accounting API](https://github.com/XeroAPI/Xero-OpenAPI) | OpenAPI | MIT |
+| [HL7 FHIR R4](https://hl7.org/fhir/R4/), health data | JSON Schema | CC0 |
+| [Jira Cloud API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/) | OpenAPI | Apache-2.0 |
+| [Asana API](https://github.com/Asana/openapi) | OpenAPI | Apache-2.0 |
+| [Twilio API](https://github.com/twilio/twilio-oai) | OpenAPI | Apache-2.0 |
+| [Slack Web API](https://github.com/slackapi/slack-api-specs), archived by Slack in 2021 | OpenAPI | MIT |
 | [GitHub REST API](https://github.com/github/rest-api-description) | OpenAPI | MIT |
 | Four LoRaWAN sensors of Adeunis, ELSYS, MClimate and Milesight, described by [Eclipse Thingweb](https://github.com/eclipse-thingweb/td-tools/tree/main/python/lorawan/examples) | W3C Thing Description | EPL-2.0 or W3C-20150513 |
 | [schema.org](https://schema.org/docs/developers.html) | RDF (JSON-LD) | see the [schema.org terms](https://schema.org/docs/terms.html) |
 | [GS1 Web Vocabulary](https://ref.gs1.org/voc/) | RDF (JSON-LD) | see [GS1](https://ref.gs1.org/voc/) |
+| [DCAT](https://www.w3.org/TR/vocab-dcat-3/), W3C's vocabulary for data catalogs | RDF (JSON-LD) | CC BY 4.0 |
 | [W3C vCard](https://www.w3.org/TR/vcard-rdf/) | RDF (JSON-LD) | see [W3C copyright](https://www.w3.org/copyright/) |
 | EU Core Vocabularies: [Person](https://github.com/SEMICeu/Core-Person-Vocabulary), [Business](https://github.com/SEMICeu/Core-Business-Vocabulary), [Location](https://github.com/SEMICeu/Core-Location-Vocabulary), © European Union | SHACL (JSON-LD) | CC BY 4.0 |
 | [BOT](https://w3c-lbd-cg.github.io/bot/), the Building Topology Ontology | RDF (JSON-LD) | CC BY 1.0 |
@@ -102,6 +109,17 @@ curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Typ
 ```
 
 Open <http://localhost:8080/page/Groups>. A **?** marks names that come from links nobody has approved yet.
+
+## Who can do what
+
+People sign in with a local user or with Google. Google sign-in uses the Dashjoin cloud's login service.
+
+| Role | Rights |
+|---|---|
+| `authenticated` | Read everything. The entry `@EVERYONE` in `model/tenantusers` gives this role to everyone who signs in, so **anyone with a Google account who can reach the app can read its data** |
+| `admin` | Also add sources, review links and save |
+
+To make someone an admin, add a tenant user with their email address as ID, `active` set and the role `admin`.
 
 ## Adding a source
 

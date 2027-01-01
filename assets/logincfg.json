@@ -65,6 +65,17 @@
                       }
                     },
                     "onClick": "$login(form.username, form.password)"
+                  },
+                  {
+                    "widget": "text",
+                    "text": "dj.orContinueWith",
+                    "class": "text-center"
+                  },
+                  {
+                    "widget": "button",
+                    "text": "Google",
+                    "class": "[&_button]:w-full",
+                    "onClick": "$loginWith('google')"
                   }
                 ]
               },
