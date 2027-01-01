@@ -1,5 +1,0 @@
-services:
-  dashjoin:
-    environment:
-      # model/dj-database/dj.postgres.json points to localhost, for a platform that runs outside of Docker
-      DASHJOIN_DATABASE_POSTGRES_URL: jdbc:postgresql://postgres:5432/postgres

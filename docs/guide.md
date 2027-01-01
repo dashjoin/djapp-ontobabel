@@ -55,6 +55,8 @@ docker compose up -d
 
 On the first start, the app creates its tables. `docker compose logs dashjoin` shows the log, `docker compose down` stops everything and keeps the data.
 
+The app expects the database at the host `postgres`, its name in Docker and Kubernetes. For a platform that runs elsewhere, set `DASHJOIN_DATABASE_POSTGRES_URL`, e.g. to `jdbc:postgresql://localhost:5432/postgres`, and `DASHJOIN_DATABASE_POSTGRES_PASSWORD`.
+
 ### 4. Load the data
 
 The sources and the decisions on links are saved in this repository. Restore them, which also downloads the sources and looks for links. This takes about 20 seconds:
@@ -322,6 +324,6 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 | `model` | the app: database, functions, queries, pages, menu, and the files for sources and links |
 | `test` | app tests |
 | `upload` | table script |
-| `vendor` | Dashjoin's docker-compose setup, a git submodule. Its settings are in `dashjoin.env` and `docker-compose.override.yml` |
+| `vendor` | Dashjoin's docker-compose setup, a git submodule. Its settings are in `dashjoin.env` |
 
 Passwords, logins and the key file `model/.secrets.id` stay out of git. Keep it that way: the key decrypts credentials stored in the app.
