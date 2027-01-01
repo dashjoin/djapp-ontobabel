@@ -10,7 +10,7 @@ Every system already has an ontology. An API, a JSON Schema and an OWL file each
 
 OntoBabel takes the opposite way. It reads published models as they are and links them **directly to each other**: Stripe's `city` is PayPal's `admin_area_2` and schema.org's `addressLocality`. It adds no vocabulary of its own. Software suggests the links, people decide, and the result is a shared, open map.
 
-The proof of concept covers 33 sources from 22 publishers, with more than 10,000 classes and 58,000 properties. It is built with the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform and serves as a showcase for it.
+The proof of concept covers 33 sources from 22 publishers, with more than 10,000 classes and 58,000 properties. It is built with [Dashjoin](https://dashjoin.github.io/platform/latest/), the open-source platform for verifiable agentic engineering.
 
 **[Try it](docs/guide.md#setup)** · **[Contribute sources and links](docs/guide.md#sharing-sources-and-links)** · **[Guide](docs/guide.md)**
 
