@@ -9,7 +9,7 @@
     "expressions": {
         "expression": "{'structure_match': [$query('postgres', 'suggest-structures')], 'field_match': [$query('postgres', 'suggest-fields')]}"
     },
-    "start": "2027-01-01T14:10:14.144+00:00",
+    "start": "2027-01-01T14:35:12.854+00:00",
     "status": "success",
-    "end": "2027-01-01T14:10:16.290+00:00"
+    "end": "2027-01-01T14:35:15.020+00:00"
 }

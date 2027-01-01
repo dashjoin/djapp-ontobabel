@@ -8,6 +8,8 @@ create table if not exists concept(id text primary key, name text not null, type
 create table if not exists concept_relation(id text primary key, concept text, name text not null, target text, synonyms text, sort integer);
 create table if not exists structure_match(id text primary key, concept text, structure text, match text, context text, status text, origin text, score integer, reason text, reviewed_by text, reviewed_at timestamp);
 create table if not exists field_match(id text primary key, relation text, field text, match text, note text, status text, origin text, score integer, reason text, reviewed_by text, reviewed_at timestamp);
+-- what a person decided about a suggested concept; suggestions without a decision are computed, not stored
+create table if not exists concept_suggestion(id text primary key, status text, concept text, reviewed_by text, reviewed_at timestamp);
 create index if not exists field_structure on field(structure);
 create index if not exists structure_source on structure(source);
 insert into concept(id,name,type,description,synonyms,sort) values('address','Address','value','A place where mail or goods can be delivered.','address,postaladdress',1) on conflict do nothing;

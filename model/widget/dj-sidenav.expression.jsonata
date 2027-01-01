@@ -1,6 +1,7 @@
 [
   {'text': 'The map', 'icon': 'map', 'href': '/page/Map'},
   {'text': 'Concepts', 'icon': 'category', 'children': [$all('postgres', 'concept')^(sort).{'text': name, 'icon': 'label', 'href': '/resource/postgres/concept/' & $encodeUrlComponent(id)}]},
+  {'text': 'Suggested concepts', 'icon': 'lightbulb', 'href': '/page/Suggestions'},
   {'text': 'Explore', 'icon': 'travel_explore', 'children': [
     {'text': 'Sources', 'icon': 'source', 'href': '/table/postgres/source'},
     {'text': 'Structures', 'icon': 'schema', 'href': '/table/postgres/structure'},

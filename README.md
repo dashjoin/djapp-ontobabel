@@ -18,6 +18,7 @@ OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/l
 
 - **The map**: which concept occurs in which source
 - **Concept pages**: the names each source uses for the same meaning, and the matches to review
+- **Suggested concepts**: names that recur across publishers and may be worth adding to the map
 - **Structure and source pages**: the fields of a structure, and what a source contributes to the map
 
 The app suggests matches, and a person confirms them, because names mislead: a Stripe payout goes to the business itself, while PayPal Payouts pay other people.
@@ -98,13 +99,25 @@ A decision on a structure also decides on those of its fields that are still ope
 
 **Decisions are stored only in the database**, not in this repository. Loading the data again keeps them, deleting the database loses them.
 
+## Adding concepts
+
+**Suggested concepts** lists names that two or more publishers use for a structure. Several APIs of one publisher count once. Open the structures and compare them first: the same name can mean something else, and the app can't judge that. Only the role `admin` can decide.
+
+| Button | Meaning |
+|---|---|
+| **Add to the map** | Creates the concept, with the field names the publishers share as its parts, and looks for matches. Needs at least two shared field names |
+| **Dismiss** | Hides the suggestion |
+| **Take back** | Undoes either one, unless matches of the concept have been reviewed |
+
+Concepts that share fewer field names, such as Order, have to be written by hand in [upload/init.sql](upload/init.sql). Added concepts, like all decisions, are stored only in the database.
+
 ## How matching works
 
 - **Values** such as an address are recognised by their fields: how much of the concept is covered, and how much of the structure is about it.
 - **Entities** such as a refund also need a fitting name, because many structures have an amount and a status.
 - A field matches by its name or, failing that, by the first words of its description.
 
-The concepts and their search words are written by hand in [upload/init.sql](upload/init.sql). The rules are in `suggest-structures.query.sql` and `suggest-fields.query.sql` in `model/dj-query-catalog`.
+The first four concepts and their search words are written by hand in [upload/init.sql](upload/init.sql). The rules are in `suggest-structures.query.sql` and `suggest-fields.query.sql` in `model/dj-query-catalog`.
 
 ## Adding a source
 
