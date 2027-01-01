@@ -124,6 +124,8 @@ Both are saved to files in git, so that people can contribute with pull requests
 
 **Git holds only what people decided.** Suggested links and links declared in the sources can be found again, so they stay out. Where the files and the database differ, the files count for sources, and the newer decision for links. SSSOM stores only the day of a decision; on the same day, the one in the database counts.
 
+**GitHub checks each pull request** without a platform or database, because the readers are plain JSONata and also run in Node. The check loads the sources, verifies each link and shows which groups it would join. It runs without secrets, since anyone may propose an address to load.
+
 Loaded now: Stripe, Square, Xero, GitHub, Jira, Asana, Slack, Twilio, four Adyen and six PayPal APIs, Thing Descriptions of four LoRaWAN sensors, HL7 FHIR, schema.org, GS1, DCAT, W3C vCard, three EU Core Vocabularies, BOT, Brick and RealEstateCore. The EU vocabularies needed a third reader, because they are SHACL profiles without classes of their own. The sensors name their Brick class themselves. GitHub is about something else than the other sources, so most of its few suggestions are wrong: a job there is a build step, at Square a position. The Siemens Building X APIs may fit in too, but need Siemens' written permission first.
 
 Files are loaded at run time and not committed.

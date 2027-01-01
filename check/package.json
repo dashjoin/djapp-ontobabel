@@ -1,0 +1,17 @@
+{
+  "name": "ontobabel-check",
+  "private": true,
+  "type": "module",
+  "description": "Checks the source and link files of a pull request",
+  "scripts": {
+    "check": "node main.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "js-yaml": "5.6.2",
+    "jsonata": "2.3.3"
+  }
+}

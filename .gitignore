@@ -7,3 +7,4 @@ model/user/
 AGENTS.md
 CLAUDE.md
 model/.secrets.id
+node_modules/

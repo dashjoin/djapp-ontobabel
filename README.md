@@ -196,6 +196,24 @@ To add the first link between two sources by hand, also create the `.json` file,
 }
 ```
 
+### Checks on pull requests
+
+GitHub checks every pull request ([check.yml](.github/workflows/check.yml)). It needs no platform: the script in `check` reads the sources with the app's own readers. The result is on the summary page of the run, and mistakes also show up at their lines.
+
+| Checked | Blocks if |
+|---|---|
+| **Source** | its file is invalid, its address doesn't load or is there already, it has no classes, or a new source states no license |
+| **Link** | a class or property doesn't exist, the line is in the wrong file, repeats or contradicts another one, has no author or contains an email address |
+| **All links together** | two things are marked as different, but other links make them the same |
+
+It also shows the **effect on the groups**: "joins 2 groups into one of 21 classes" deserves a close look, because "same as" passes along. Problems that were there before are listed as notes and don't block.
+
+To run it yourself, with Node.js 20 or newer:
+
+```bash
+cd check && npm ci --ignore-scripts && npm run check
+```
+
 ## How links are found
 
 **Declared links** come first. If a file says itself that two terms are the same, the app takes that over. Such links need no approval, but you can reject them:
@@ -237,6 +255,7 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 | Folder | Content |
 |---|---|
 | `assets` | logo, theme and login page |
+| `check` | checks for pull requests |
 | `docs` | design |
 | `model` | the app: database, functions, queries, pages, menu, and the files for sources and links |
 | `test` | app tests |
