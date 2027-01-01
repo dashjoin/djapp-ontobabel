@@ -1,0 +1,5 @@
+# The platform and its database, see docs/guide.md
+name: ontobabel
+include:
+  - path: vendor/docker-compose/docker-compose.yml
+    env_file: [vendor/docker-compose/.env, dashjoin.env]

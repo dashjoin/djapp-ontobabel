@@ -1,0 +1,3 @@
+[submodule "vendor/docker-compose"]
+	path = vendor/docker-compose
+	url = https://github.com/dashjoin/docker-compose

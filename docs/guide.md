@@ -16,40 +16,41 @@ How to set up, use and extend OntoBabel. What it is for and how well it works is
 
 ## Setup
 
-You need Docker, a Dashjoin platform and internet access. The app was built with a development build of the platform (the version with the new UI) and PostgreSQL 19. These steps were also tested from scratch with the platform's Docker build 7.2.62-newui. Other versions are untested.
+You need git, Docker with Docker Compose 2.24 or newer, and internet access. The app runs with Dashjoin's [docker-compose](https://github.com/dashjoin/docker-compose) setup, which is included as a git submodule and starts the platform and a PostgreSQL database.
 
-### 1. Start an empty database
+> **Platform version.** The app needs the new UI of platform version 8. Until its release, [dashjoin.env](../dashjoin.env) selects the development build 7.2.62-newui, which needs access to Dashjoin's image registry (`docker login ghcr.io`).
 
-Choose a password and start Postgres:
+### 1. Get the docker-compose setup
+
+Run this in the folder of the app:
 
 ```bash
-docker run -d --name ontobabel -p 5432:5432 -e POSTGRES_PASSWORD=<database password> postgres
+git submodule update --init
 ```
 
-> **Use a database of its own.** The app creates its tables in the database it connects to, each time it starts.
+### 2. Create `.env`
 
-### 2. Configure and start the platform
-
-Set these environment variables for the platform, then start it:
-
-| Variable | Value |
-|---|---|
-| `DASHJOIN_HOME` | path of this folder |
-| `DASHJOIN_DATABASE_POSTGRES_PASSWORD` | the database password from step 1 |
-| `DASHJOIN_DATABASE_POSTGRES_URL` | only if the database is not at `jdbc:postgresql://localhost:5432/postgres`, e.g. when the platform runs in Docker |
-| `DJ_ADMIN_PASS` | password of the first user, `admin`. Only used if this folder has no `djusers.properties` yet |
-
-The [Dashjoin installation guide](https://dashjoin.github.io/platform/latest/installation/) describes the ways to run the platform. On the first start, the app creates its tables.
-
-### 3. Create `.env`
-
-The commands below read the connection from a file `.env` in this folder. Git ignores it.
+This file holds the passwords and the connection for the commands below. Git ignores it. Create it in the folder of the app and choose two passwords:
 
 ```bash
 DASHJOIN_BASE_URL=http://localhost:8080
 DASHJOIN_USER=admin
 DASHJOIN_PASSWORD=<password of admin>
+DJ_ADMIN_PASS=${DASHJOIN_PASSWORD}
+POSTGRES_PASSWORD=<database password>
 ```
+
+The password of `admin` is only set on the first start, as long as this folder has no `djusers.properties`.
+
+If port 8080 or 5432 is taken, add `DJ_PORT=<port>` or `POSTGRES_PORT=<port>`, and use the same platform port in `DASHJOIN_BASE_URL`.
+
+### 3. Start
+
+```bash
+docker compose up -d
+```
+
+On the first start, the app creates its tables. `docker compose logs dashjoin` shows the log, `docker compose down` stops everything and keeps the data.
 
 ### 4. Load the data
 
@@ -60,6 +61,8 @@ set -a; . ./.env; set +a
 curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Type: application/json' \
   -d "{\"expression\": \"\$call('restore-decisions')\"}" "$DASHJOIN_BASE_URL/rest/expression"
 ```
+
+With the development build 7.2.62-newui, the answer names one source that could not be loaded: the file of Asana is larger than this build allows. Everything else works without it.
 
 Open <http://localhost:8080/page/Home> for an overview, or <http://localhost:8080/page/Groups> for the result. A **?** marks names that come from links nobody has approved yet.
 
@@ -295,5 +298,6 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 | `model` | the app: database, functions, queries, pages, menu, and the files for sources and links |
 | `test` | app tests |
 | `upload` | table script |
+| `vendor` | Dashjoin's docker-compose setup, a git submodule. Its settings are in `dashjoin.env` and `docker-compose.override.yml` |
 
 Passwords, logins and the key file `model/.secrets.id` stay out of git. Keep it that way: the key decrypts credentials stored in the app.
