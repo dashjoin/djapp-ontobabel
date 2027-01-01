@@ -3,7 +3,7 @@
   {'text': 'Groups', 'icon': 'workspaces', 'href': '/page/Groups'},
   {'text': 'Translate', 'icon': 'translate', 'href': '/page/Translate'},
   {'text': 'Network', 'icon': 'hub', 'href': '/page/Network'},
-  {'text': 'Review', 'icon': 'rule', 'href': '/page/Review', 'roles': ['admin']},
+  {'text': 'Review', 'icon': 'rule', 'href': '/page/Review'},
   {'text': 'Sources', 'icon': 'source', 'href': '/page/Sources'},
   {'text': 'Backup', 'icon': 'save', 'href': '/page/Backup', 'roles': ['admin']},
   {'text': 'Explore', 'icon': 'travel_explore', 'children': [

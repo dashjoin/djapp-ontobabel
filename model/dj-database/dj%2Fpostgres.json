@@ -132,7 +132,23 @@
                             "Approve": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
                             "Reject": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)",
                             "Take back": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
-                        }
+                        },
+                        "roles": [
+                            "admin"
+                        ]
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Class links",
+                        "expression-pointer": "classLinks.jsonata",
+                        "schema": {
+                            "properties": {
+                                "link": {
+                                    "hidden": true
+                                }
+                            }
+                        },
+                        "if": "$not('admin' in roles)"
                     },
                     {
                         "widget": "table",
@@ -149,7 +165,23 @@
                             "Approve": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
                             "Reject": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)",
                             "Take back": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
-                        }
+                        },
+                        "roles": [
+                            "admin"
+                        ]
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Property links",
+                        "expression-pointer": "propertyLinks.jsonata",
+                        "schema": {
+                            "properties": {
+                                "link": {
+                                    "hidden": true
+                                }
+                            }
+                        },
+                        "if": "$not('admin' in roles)"
                     },
                     {
                         "widget": "button",

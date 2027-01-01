@@ -8,7 +8,14 @@
         "children": [
             {
                 "widget": "markdown",
-                "markdown": "# Review\nDo these mean the same? Approve or reject, best suggestions first. Approving two classes also approves their properties with the same name; the other properties then appear in the second table. After a rejection, the next best partner is suggested.\n\nLinks that a file itself states are **declared** and need no approval. They are listed with the decisions, where you can reject them.\n\n**Compare descriptions** lets a language model on your own computer (Ollama) look for properties that are described alike. The first time takes about a minute."
+                "markdown": "# Review\nSoftware suggests which classes and properties mean the same, and people decide. The best suggestions come first. Links that a file itself states are **declared** and need no approval. They are listed with the decisions."
+            },
+            {
+                "widget": "markdown",
+                "markdown": "Do these mean the same? Approve or reject. Approving two classes also approves their properties with the same name; the other properties then appear in the second table. After a rejection, the next best partner is suggested. Declared links can be rejected, too.\n\n**Compare descriptions** lets a language model on your own computer (Ollama) look for properties that are described alike. The first time takes about a minute.",
+                "roles": [
+                    "admin"
+                ]
             },
             {
                 "widget": "button",
@@ -32,7 +39,10 @@
                 "actions": {
                     "Approve": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
                     "Reject": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
-                }
+                },
+                "roles": [
+                    "admin"
+                ]
             },
             {
                 "widget": "table",
@@ -48,7 +58,10 @@
                 "actions": {
                     "Approve": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'approved'}); $refresh(); $r)",
                     "Reject": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
-                }
+                },
+                "roles": [
+                    "admin"
+                ]
             },
             {
                 "widget": "table",
@@ -64,7 +77,10 @@
                 "actions": {
                     "Take back": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)",
                     "Reject": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
-                }
+                },
+                "roles": [
+                    "admin"
+                ]
             },
             {
                 "widget": "table",
@@ -80,7 +96,62 @@
                 "actions": {
                     "Take back": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)",
                     "Reject": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
-                }
+                },
+                "roles": [
+                    "admin"
+                ]
+            },
+            {
+                "widget": "table",
+                "title": "Classes",
+                "expression-pointer": "classes.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "if": "$not('admin' in roles)"
+            },
+            {
+                "widget": "table",
+                "title": "Properties of approved classes",
+                "expression-pointer": "properties.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "if": "$not('admin' in roles)"
+            },
+            {
+                "widget": "table",
+                "title": "Decided classes",
+                "expression-pointer": "decided.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "if": "$not('admin' in roles)"
+            },
+            {
+                "widget": "table",
+                "title": "Decided properties",
+                "expression-pointer": "decidedProperties.jsonata",
+                "schema": {
+                    "properties": {
+                        "link": {
+                            "hidden": true
+                        }
+                    }
+                },
+                "if": "$not('admin' in roles)"
             }
         ]
     }

@@ -80,7 +80,7 @@ Open <http://localhost:8080/page/Home> for an overview, or <http://localhost:808
 | **Network** | Sources as circles, with lines as thick as the number of links |
 | **Class** | One row per property with all its other names, a comparison with classes you choose, and the links |
 | **Translate** | A record of one system in the form of another, with the gaps |
-| **Review** | Suggested links, best first, and past decisions |
+| **Review** | Suggested links, best first, and past decisions. Only an `admin` can decide |
 | **Sources** | Add, load again, remove |
 | **Backup** | Save and restore what people entered |
 
