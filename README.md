@@ -2,6 +2,8 @@
 
 **One domain, many languages.**
 
+![Overview: schema.org says addressLocality, PayPal admin_area_2 and Stripe city, and all mean the city of an address. Stripe and PayPal both say payout, but mean different things. OntoBabel loads the models, suggests matches, lets people review them and shares one map.](docs/images/overview.svg)
+
 Every system already has an ontology: an API, a database schema and an OWL file each describe what an "address" or a "refund" is. OntoBabel reads these models as they are and shows on a shared map how they fit together. Nobody has to give up their own model.
 
 OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.

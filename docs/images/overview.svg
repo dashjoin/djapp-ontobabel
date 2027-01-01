@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 88 960 470" role="img" aria-labelledby="t d">
+<title id="t">How OntoBabel works</title>
+<desc id="d">Different names can share a meaning, and one name can have two. OntoBabel loads models, suggests matches, lets people review them and shows one shared map.</desc>
+<style>text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#173b3f}
+.p{font-size:19px;font-weight:700}
+.s{font-size:14px;fill:#4f6b6e}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:600}
+.cs{font-size:15px;fill:#cfe3e4}.c{font-size:21px;font-weight:700;fill:#fff}.b{font-size:16px}.n{font-size:17px;font-weight:700;fill:#fff}.ff{font-size:17px;font-weight:700;fill:#8a5207}</style>
+<rect x="1" y="89" width="958" height="468" rx="16" fill="#f6f9f9" stroke="#d5e1e1" stroke-width="1.5"/>
+<rect x="24" y="112" width="444" height="280" rx="14" fill="#fff" stroke="#d5e1e1" stroke-width="1.5"/>
+<text x="44" y="144" class="p">Different names, same meaning</text>
+<path d="M224 193C280 193 272 265 322 265" fill="none" stroke="#0f5c63" stroke-width="2.5"/>
+<rect x="44" y="164" width="180" height="58" rx="10" fill="#fff" stroke="#d5e1e1" stroke-width="1.5"/>
+<text x="58" y="187" class="s">schema.org</text>
+<text x="58" y="208" class="m">addressLocality</text>
+<path d="M224 265C280 265 272 265 322 265" fill="none" stroke="#0f5c63" stroke-width="2.5"/>
+<rect x="44" y="236" width="180" height="58" rx="10" fill="#fff" stroke="#d5e1e1" stroke-width="1.5"/>
+<text x="58" y="259" class="s">PayPal Orders</text>
+<text x="58" y="280" class="m">admin_area_2</text>
+<path d="M224 337C280 337 272 265 322 265" fill="none" stroke="#0f5c63" stroke-width="2.5"/>
+<rect x="44" y="308" width="180" height="58" rx="10" fill="#fff" stroke="#d5e1e1" stroke-width="1.5"/>
+<text x="58" y="331" class="s">Stripe</text>
+<text x="58" y="352" class="m">city</text>
+<rect x="322" y="226" width="126" height="78" rx="10" fill="#0f5c63" stroke="#0f5c63" stroke-width="1.5"/>
+<text x="385" y="257" class="cs" text-anchor="middle">Address</text>
+<text x="385" y="283" class="c" text-anchor="middle">city</text>
+<rect x="492" y="112" width="444" height="280" rx="14" fill="#fff" stroke="#d5e1e1" stroke-width="1.5"/>
+<text x="512" y="144" class="p">Same name, different meaning</text>
+<path d="M652 193H734" fill="none" stroke="#e0962a" stroke-width="2.5"/><path d="M732 186l12 7-12 7z" fill="#e0962a"/>
+<rect x="512" y="164" width="140" height="58" rx="10" fill="#fff" stroke="#d5e1e1" stroke-width="1.5"/>
+<text x="526" y="187" class="s">Stripe</text>
+<text x="526" y="208" class="m">payout</text>
+<rect x="748" y="164" width="168" height="58" rx="10" fill="#fdf3e3" stroke="#edc98f" stroke-width="1.5"/>
+<text x="832" y="189" class="b" text-anchor="middle">Money for the</text>
+<text x="832" y="208" class="b" text-anchor="middle">business itself</text>
+<path d="M652 337H734" fill="none" stroke="#e0962a" stroke-width="2.5"/><path d="M732 330l12 7-12 7z" fill="#e0962a"/>
+<rect x="512" y="308" width="140" height="58" rx="10" fill="#fff" stroke="#d5e1e1" stroke-width="1.5"/>
+<text x="526" y="331" class="s">PayPal Payouts</text>
+<text x="526" y="352" class="m">payout</text>
+<rect x="748" y="308" width="168" height="58" rx="10" fill="#fdf3e3" stroke="#edc98f" stroke-width="1.5"/>
+<text x="832" y="333" class="b" text-anchor="middle">Money for</text>
+<text x="832" y="352" class="b" text-anchor="middle">other people</text>
+<circle cx="832" cy="265" r="21" fill="#e0962a"/><path d="M822 260h20M822 270h20M838 252l-12 26" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="582" y="270" class="ff" text-anchor="middle">A false friend</text>
+<rect x="24.0" y="416" width="206" height="118" rx="14" fill="#e3f0f0" stroke="#c3dcdc" stroke-width="1.5"/>
+<circle cx="58.0" cy="446" r="16" fill="#0f5c63"/>
+<text x="58.0" y="452" class="n" text-anchor="middle">1</text>
+<text x="84.0" y="453" class="p">Load</text>
+<text x="42.0" y="490" class="b">APIs and ontologies,</text>
+<text x="42.0" y="512" class="b">as they are</text>
+<rect x="259.3" y="416" width="206" height="118" rx="14" fill="#e3f0f0" stroke="#c3dcdc" stroke-width="1.5"/>
+<circle cx="293.3" cy="446" r="16" fill="#0f5c63"/>
+<text x="293.3" y="452" class="n" text-anchor="middle">2</text>
+<text x="319.3" y="453" class="p">Suggest</text>
+<text x="277.3" y="490" class="b">Rules find matches</text>
+<text x="277.3" y="512" class="b">and new concepts</text>
+<rect x="494.6" y="416" width="206" height="118" rx="14" fill="#e3f0f0" stroke="#c3dcdc" stroke-width="1.5"/>
+<circle cx="528.6" cy="446" r="16" fill="#0f5c63"/>
+<text x="528.6" y="452" class="n" text-anchor="middle">3</text>
+<text x="554.6" y="453" class="p">Review</text>
+<text x="512.6" y="490" class="b">People confirm, reject</text>
+<text x="512.6" y="512" class="b">or flag false friends</text>
+<rect x="729.9" y="416" width="206" height="118" rx="14" fill="#e3f0f0" stroke="#c3dcdc" stroke-width="1.5"/>
+<circle cx="763.9" cy="446" r="16" fill="#0f5c63"/>
+<text x="763.9" y="452" class="n" text-anchor="middle">4</text>
+<text x="789.9" y="453" class="p">Share</text>
+<text x="747.9" y="490" class="b">One map shows who</text>
+<text x="747.9" y="512" class="b">calls it what</text>
+<path d="M237.0 466l9 9-9 9" fill="none" stroke="#0f5c63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M472.3 466l9 9-9 9" fill="none" stroke="#0f5c63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M707.6 466l9 9-9 9" fill="none" stroke="#0f5c63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
