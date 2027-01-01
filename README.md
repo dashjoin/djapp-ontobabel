@@ -1,0 +1,142 @@
+# OntoBabel
+
+**One domain, many languages.**
+
+Every system already has an ontology: an API, a database schema and an OWL file each describe what an "address" or a "refund" is. OntoBabel reads these models as they are and shows on a shared map how they fit together. Nobody has to give up their own model.
+
+OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.
+
+**Status:** proof of concept with 4 concepts (Address, Refund, Dispute, Payout) across 8 sources. The idea, the plan and the open questions are in the [design](docs/ontobabel-design.md).
+
+## What it shows
+
+| Meaning | schema.org | PayPal Orders | Stripe |
+|---|---|---|---|
+| street | `streetAddress` | `address_line_1` | `line1` |
+| city | `addressLocality` | `admin_area_2` | `city` |
+| state or region | `addressRegion` | `admin_area_1` | `state` |
+
+- **The map**: which concept occurs in which source
+- **Concept pages**: the names each source uses for the same meaning, and the matches to review
+- **Structure and source pages**: the fields of a structure, and what a source contributes to the map
+
+The app suggests matches, and a person confirms them, because names mislead: a Stripe payout goes to the business itself, while PayPal Payouts pay other people.
+
+## Sources
+
+| Source | Format | License |
+|---|---|---|
+| [Stripe API](https://github.com/stripe/openapi) | OpenAPI | MIT |
+| [PayPal APIs](https://github.com/paypal/paypal-rest-api-specifications): Orders, Payments, Invoicing, Catalog Products, Disputes, Payouts | OpenAPI | Apache-2.0 |
+| [schema.org](https://schema.org/docs/developers.html) | RDF (JSON-LD) | see the [schema.org terms](https://schema.org/docs/terms.html) |
+
+The files are downloaded when you load the data and are not part of this repository. OntoBabel is not affiliated with these publishers.
+
+## Setup
+
+You need Docker, a Dashjoin platform and internet access. The app was built and tested with a development build of the platform (the version with the new UI) and PostgreSQL 19. Other versions are untested.
+
+### 1. Start an empty database
+
+Choose a password and start Postgres:
+
+```bash
+docker run -d --name ontobabel -p 5432:5432 -e POSTGRES_PASSWORD=<database password> postgres
+```
+
+> **Use a database of its own.** The app creates its tables in the database it connects to, each time it starts.
+
+### 2. Configure and start the platform
+
+Set these environment variables for the platform, then start it:
+
+| Variable | Value |
+|---|---|
+| `DASHJOIN_HOME` | path of this folder |
+| `DASHJOIN_DATABASE_POSTGRES_PASSWORD` | the database password from step 1 |
+| `DASHJOIN_DATABASE_POSTGRES_URL` | only if the database is not at `jdbc:postgresql://localhost:5432/postgres`, e.g. when the platform runs in Docker |
+| `DJ_ADMIN_PASS` | password of the first user, `admin`. Only used if this folder has no `djusers.properties` yet |
+
+The [Dashjoin installation guide](https://dashjoin.github.io/platform/latest/installation/) describes the ways to run the platform. On the first start, the app creates its tables and the four concepts.
+
+### 3. Create `.env`
+
+The commands below read the connection from a file `.env` in this folder. Git ignores it.
+
+```bash
+DASHJOIN_BASE_URL=http://localhost:8080
+DASHJOIN_USER=admin
+DASHJOIN_PASSWORD=<password of admin>
+```
+
+### 4. Load the data
+
+Run the two loaders, then the matching. This takes a few seconds:
+
+```bash
+set -a; . ./.env; set +a
+for f in load-openapi load-rdf suggest-matches; do
+  curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Type: application/json' \
+    -d "{\"expression\": \"\$call('$f')\"}" "$DASHJOIN_BASE_URL/rest/expression" && echo "$f done"
+done
+```
+
+Open <http://localhost:8080/page/Map>. All matches are suggestions at first, marked with **?**.
+
+## Reviewing matches
+
+Open a concept, select rows under **Structures** or **Fields** and click a button. Only the role `admin` can review.
+
+| Button | Meaning |
+|---|---|
+| **Confirm** | It is the same concept |
+| **Reject** | It is not |
+| **False friend** | It looks the same but means something else |
+| **Reset** | Take the decision back |
+
+A decision on a structure also decides on those of its fields that are still open.
+
+**Decisions are stored only in the database**, not in this repository. Loading the data again keeps them, deleting the database loses them.
+
+## How matching works
+
+- **Values** such as an address are recognised by their fields: how much of the concept is covered, and how much of the structure is about it.
+- **Entities** such as a refund also need a fitting name, because many structures have an amount and a status.
+- A field matches by its name or, failing that, by the first words of its description.
+
+The concepts and their search words are written by hand in [upload/init.sql](upload/init.sql). The rules are in `suggest-structures.query.sql` and `suggest-fields.query.sql` in `model/dj-query-catalog`.
+
+## Adding a source
+
+Add an entry to [upload/sources.json](upload/sources.json) with the format `openapi` or `rdf` (JSON-LD only) and repeat step 4. No tables or pages need to change.
+
+## Tests
+
+The tests click through the app in a browser and check the database. They need a running platform with loaded data, Node.js 22.12 or newer, Google Chrome and internet access:
+
+```bash
+set -a; . ./.env; set +a
+DJ_URL=$DASHJOIN_BASE_URL DJ_USER=$DASHJOIN_USER DJ_PASSWORD=$DASHJOIN_PASSWORD npx @dashjoin/test
+```
+
+They take about half a minute. They review only temporary test data, which is deleted afterwards, but they also load all sources again. Some expect today's field names, so they fail if a publisher renames one. Use an `admin` user, and never run them against a production system.
+
+To check the configuration for errors, run `$djLint()` as an expression on the platform.
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| `assets` | logo and theme |
+| `docs` | design |
+| `model` | the app: database, functions, queries, pages and menu |
+| `test` | app tests |
+| `upload` | table script and list of sources |
+
+Passwords, logins and the key file `model/.secrets.id` stay out of git. Keep it that way: the key decrypts credentials stored in the app.
+
+## Credits
+
+The idea builds on the talk *Towards a Polyglot Domain Model Library* by Veronika Haderlein-Høgberg (Siemens, Connected Data London 2024) and on the [Italian schema editor](https://teamdigitale.github.io/dati-semantic-schema-editor/latest/).
+
+No license has been chosen yet.
