@@ -1,0 +1,15 @@
+(
+  /* one row per part of a building, one column per source; every name leads to the structure it comes from */
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $r := $query('postgres', 'part-names', {'cluster': 'buildings'});
+  $sources := $distinct($r.source);
+  $distinct($r.concept_id).(
+    $c := $;
+    $rows := $r[concept_id = $c];
+    $merge([{'meaning': $link('concept', $c, $rows[0].concept)}, $sources.(
+      $s := $;
+      $x := $rows[source = $s];
+      {$s: $exists($x) ? $link('structure', $x.structure_id, $x.name & ($x.deprecated ? ' (deprecated)' : '')) : '-'}
+    )])
+  )
+)

@@ -32,14 +32,18 @@ WITH syn AS (
   SELECT b.concept, b.structure, c.type, coalesce(n.name, 0) AS name, count(DISTINCT b.relation) AS covered, count(DISTINCT b.relation) FILTER (WHERE how = 1) AS by_name,
     (SELECT count(*) FROM concept_relation r WHERE r.concept = b.concept) AS total,
     (SELECT count(*) FROM f WHERE f.structure = b.structure) AS fields
-  FROM best b JOIN concept c ON c.id = b.concept LEFT JOIN named n ON n.concept = b.concept AND n.structure = b.structure
+  FROM (
+    SELECT concept, structure, relation, how FROM best
+    -- a part needs no fields, its exact name is enough
+    UNION ALL SELECT n.concept, n.structure, NULL, NULL FROM named n JOIN concept c ON c.id = n.concept AND c.type = 'part' WHERE n.name = 2
+  ) b JOIN concept c ON c.id = b.concept LEFT JOIN named n ON n.concept = b.concept AND n.structure = b.structure
   GROUP BY b.concept, b.structure, c.type, n.name
 ), scored AS (
   -- a value such as an address is recognised by its fields: F-measure of "how much of the concept is covered" and "how much of the structure is about it".
   -- an entity such as a refund has fields that many others have too (amount, status), so its name has to fit as well
-  SELECT c.*, CASE WHEN type = 'value' THEN round(200.0 * covered / (total + greatest(fields, covered)))::int
+  SELECT c.*, CASE WHEN type = 'part' THEN 50 WHEN type = 'value' THEN round(200.0 * covered / (total + greatest(fields, covered)))::int
     ELSE round(25.0 * name + 50.0 * covered / total)::int END AS score
-  FROM cand c WHERE CASE WHEN type = 'value' THEN by_name >= 3 ELSE name > 0 AND by_name >= 2 END
+  FROM cand c WHERE CASE type WHEN 'value' THEN by_name >= 3 WHEN 'part' THEN name = 2 ELSE name > 0 AND by_name >= 2 END
 )
 SELECT b.relation || '|' || b.field AS id, b.relation || '' AS relation, b.field || '' AS field, 'close' AS match, 'suggested' AS status, 'rule' AS origin,
   CASE WHEN b.how = 1 THEN 100 ELSE 60 END AS score, CASE WHEN b.how = 1 THEN 'name' ELSE 'description' END AS reason

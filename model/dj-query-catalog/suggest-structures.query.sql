@@ -32,16 +32,35 @@ WITH syn AS (
   SELECT b.concept, b.structure, c.type, coalesce(n.name, 0) AS name, count(DISTINCT b.relation) AS covered, count(DISTINCT b.relation) FILTER (WHERE how = 1) AS by_name,
     (SELECT count(*) FROM concept_relation r WHERE r.concept = b.concept) AS total,
     (SELECT count(*) FROM f WHERE f.structure = b.structure) AS fields
-  FROM best b JOIN concept c ON c.id = b.concept LEFT JOIN named n ON n.concept = b.concept AND n.structure = b.structure
+  FROM (
+    SELECT concept, structure, relation, how FROM best
+    -- a part needs no fields, its exact name is enough
+    UNION ALL SELECT n.concept, n.structure, NULL, NULL FROM named n JOIN concept c ON c.id = n.concept AND c.type = 'part' WHERE n.name = 2
+  ) b JOIN concept c ON c.id = b.concept LEFT JOIN named n ON n.concept = b.concept AND n.structure = b.structure
   GROUP BY b.concept, b.structure, c.type, n.name
+), part AS MATERIALIZED (
+  SELECT n.concept, n.structure, c.name, c.sort FROM named n JOIN concept c ON c.id = n.concept AND c.type = 'part' WHERE n.name = 2
+), next_to AS (
+  -- structures are neighbours if one is a subclass of the other or has a field of its type, or if both have the same parent class
+  SELECT l.structure AS a, l.target AS b FROM structure_link l JOIN part p ON p.structure = l.structure
+  UNION SELECT l.target, l.structure FROM structure_link l JOIN part p ON p.structure = l.target
+  UNION SELECT l.structure, k.structure FROM structure_link l JOIN part p ON p.structure = l.structure JOIN structure_link k ON k.target = l.target
+  UNION SELECT f.structure, t.target FROM field f JOIN part p ON p.structure = f.structure JOIN field_target t ON t.field = f.id
+  UNION SELECT t.target, f.structure FROM field_target t JOIN part p ON p.structure = t.target JOIN field f ON f.id = t.field
+), position AS (
+  -- the other parts next to a part: a storey next to a building and a room is more likely a floor than one on its own
+  SELECT p.concept, p.structure, count(DISTINCT q.concept) AS parts, string_agg(DISTINCT lower(q.name), ', ') AS names
+  FROM part p JOIN next_to x ON x.a = p.structure JOIN part q ON q.structure = x.b AND q.concept <> p.concept GROUP BY 1, 2
 ), scored AS (
   -- a value such as an address is recognised by its fields: F-measure of "how much of the concept is covered" and "how much of the structure is about it".
   -- an entity such as a refund has fields that many others have too (amount, status), so its name has to fit as well
-  SELECT c.*, CASE WHEN type = 'value' THEN round(200.0 * covered / (total + greatest(fields, covered)))::int
+  SELECT c.*, p.names, CASE WHEN type = 'part' THEN 50 + 10 * least(coalesce(p.parts, 0), 5)::int WHEN type = 'value' THEN round(200.0 * covered / (total + greatest(fields, covered)))::int
     ELSE round(25.0 * name + 50.0 * covered / total)::int END AS score
-  FROM cand c WHERE CASE WHEN type = 'value' THEN by_name >= 3 ELSE name > 0 AND by_name >= 2 END
+  FROM cand c LEFT JOIN position p ON p.concept = c.concept AND p.structure = c.structure WHERE CASE type WHEN 'value' THEN by_name >= 3 WHEN 'part' THEN name = 2 ELSE name > 0 AND by_name >= 2 END
 )
 SELECT s.concept || '|' || s.structure AS id, s.concept || '' AS concept, s.structure || '' AS structure, 'close' AS match, 'suggested' AS status, 'rule' AS origin,
-  s.score AS score, CASE s.name WHEN 2 THEN 'same name, ' WHEN 1 THEN 'similar name, ' ELSE '' END || s.covered || ' of ' || s.total || ' fields found, ' || s.by_name || ' by name' AS reason
-FROM scored s LEFT JOIN structure_match m ON m.id = s.concept || '|' || s.structure
+  s.score AS score, CASE WHEN s.type = 'part' THEN 'same name' || coalesce(', next to ' || s.names, ', no other parts next to it')
+    ELSE CASE s.name WHEN 2 THEN 'same name, ' WHEN 1 THEN 'similar name, ' ELSE '' END || s.covered || ' of ' || s.total || ' fields found, ' || s.by_name || ' by name' END
+    || CASE WHEN t.deprecated THEN '. Deprecated by its publisher' ELSE '' END AS reason
+FROM scored s JOIN structure t ON t.id = s.structure LEFT JOIN structure_match m ON m.id = s.concept || '|' || s.structure
 WHERE s.score >= 45 AND coalesce(m.status, 'suggested') = 'suggested'

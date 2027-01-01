@@ -10,6 +10,10 @@ create table if not exists structure_match(id text primary key, concept text, st
 create table if not exists field_match(id text primary key, relation text, field text, match text, note text, status text, origin text, score integer, reason text, reviewed_by text, reviewed_at timestamp);
 -- what a person decided about a suggested concept; suggestions without a decision are computed, not stored
 create table if not exists concept_suggestion(id text primary key, status text, concept text, reviewed_by text, reviewed_at timestamp);
+-- added later. A cluster groups concepts and sources that belong together, e.g. payments. Without one they belong to every cluster
+alter table source add column if not exists cluster text;
+alter table concept add column if not exists cluster text;
+alter table structure add column if not exists deprecated boolean;
 create index if not exists field_structure on field(structure);
 create index if not exists structure_source on structure(source);
 insert into concept(id,name,type,description,synonyms,sort) values('address','Address','value','A place where mail or goods can be delivered.','address,postaladdress',1) on conflict do nothing;
@@ -48,4 +52,31 @@ insert into concept_relation(id,concept,name,target,synonyms,sort) values
 ('payout:method','payout','method','Text','method,payoutmethod',6),
 ('payout:created','payout','date created','Date','created,createdat,createtime',7),
 ('payout:failure','payout','failure reason','Text','failuremessage,failurecode,failurereason',8)
+on conflict do nothing;
+update concept set cluster = 'payments' where id in ('refund', 'dispute', 'payout') and cluster is null;
+-- type part: a part of a larger whole, recognised by its exact name and by the other parts next to it
+insert into concept(id,name,type,cluster,description,synonyms,sort) values
+('site','Site','part','buildings','A piece of land with buildings on it.','site,campus',21),
+('building','Building','part','buildings','A single building.','building',22),
+('floor','Floor','part','buildings','One level of a building, also called storey.','floor,storey,story,level',23),
+('room','Room','part','buildings','A bounded space inside a building, such as an office. Some models call it space, but space can also mean any place at all.','room,space',24),
+('zone','Zone','part','buildings','An area that is controlled or used as one, such as a heating zone. Some models use zone for any part of a site or building.','zone',25),
+('point','Data point','part','buildings','A single value that a building system measures or sets, such as a room temperature. Not a position in space.','point,datapoint',26)
+on conflict do nothing;
+insert into concept_relation(id,concept,name,target,synonyms,sort) values
+('site:buildings','site','buildings','Building','hasbuilding,buildings',1),
+('site:address','site','address','Address','address,hasaddress,haspostaladdress',2),
+('building:floors','building','floors','Floor','hasstorey,hasfloor,haslevel,floors',1),
+('building:address','building','address','Address','address,hasaddress,haspostaladdress',2),
+('building:year','building','year built','Integer','yearbuilt,constructionyear',3),
+('floor:rooms','floor','rooms','Room','hasspace,hasroom,rooms',1),
+('floor:number','floor','floor number','Integer','levelnumber,floornumber',2),
+('room:parts','room','parts','Room','haspart,containszone',1),
+('room:neighbours','room','neighbours','Room','adjacentzone',2),
+('zone:parts','zone','parts','Zone','haspart,containszone',1),
+('zone:neighbours','zone','neighbours','Zone','adjacentzone',2),
+('point:unit','point','unit','Text','hasunit,unit',1),
+('point:quantity','point','measured quantity','Text','hasquantity,quantity',2),
+('point:of','point','belongs to','Equipment','ispointof,ishostedby',3),
+('point:value','point','last value','Number','lastknownvalue,pointvalue',4)
 on conflict do nothing;

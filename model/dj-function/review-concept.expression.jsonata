@@ -8,6 +8,14 @@
   $by := {'reviewed_by': $djUser(), 'reviewed_at': $now()};
   $parts := function($row) { $split($row.shared_fields, ', ') };
 
+  /* the cluster of the sources it occurs in. None if they belong to several or to all */
+  $sources := $all('postgres', 'source');
+  $cluster := function($titles) {(
+    $found := $sources[title in $split($titles, ', ')];
+    $clusters := $distinct($found.cluster);
+    $count($clusters) = 1 and $count($found) = $count($found[cluster]) ? $clusters : null
+  )};
+
   $action = 'accept' ? (
     $count($rows[status = 'on the map']) > 0 ? $error('Already on the map: ' & $join($rows[status = 'on the map'].name, ', '));
     $few := $rows[shared < 2].name;
@@ -17,7 +25,7 @@
       $row := $;
       $id := $replace(name, ' ', '_');
       $create('postgres', 'concept', {'id': $id, 'name': $uppercase($substring(name, 0, 1)) & $substring(name, 1), 'type': 'entity',
-        'description': description, 'synonyms': $replace(name, ' ', ''), 'sort': $sort + $i + 1});
+        'description': description, 'synonyms': $replace(name, ' ', ''), 'cluster': $cluster(found_in), 'sort': $sort + $i + 1});
       $parts($row)#$k.(
         $word := $replace($lowercase($), /[^a-z0-9]/, '');
         $create('postgres', 'concept_relation', {'id': $id & ':' & $word, 'concept': $id, 'name': $replace($, '_', ' '), 'target': 'Text', 'synonyms': $word, 'sort': $k + 1})

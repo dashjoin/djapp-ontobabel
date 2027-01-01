@@ -10,8 +10,13 @@
             },
             {
                 "widget": "table",
-                "title": "The map: concepts and where they occur",
-                "expression-pointer": "map.jsonata"
+                "title": "Payments: concepts and where they occur",
+                "expression-pointer": "payments.jsonata"
+            },
+            {
+                "widget": "table",
+                "title": "Buildings: concepts and where they occur",
+                "expression-pointer": "buildings.jsonata"
             },
             {
                 "widget": "table",
@@ -19,8 +24,13 @@
                 "expression-pointer": "address.jsonata"
             },
             {
+                "widget": "table",
+                "title": "Buildings: one meaning, many names",
+                "expression-pointer": "parts.jsonata"
+            },
+            {
                 "widget": "markdown",
-                "markdown": "**✓** was confirmed by a person, **?** is a suggestion that nobody has confirmed yet. *No match* and **-** mean that nothing was found in the loaded sources, not that it doesn't exist: the same word can also mean something else. PayPal Payouts, for example, pay other people, while a payout here goes to the business itself. [Open Address](/resource/postgres/concept/address) to review the matches."
+                "markdown": "**✓** was confirmed by a person, **?** is a suggestion that nobody has confirmed yet. *No match* and **-** mean that nothing was found in the loaded sources, not that it doesn't exist: the same word can also mean something else. PayPal Payouts, for example, pay other people, while a payout here goes to the business itself. Concepts and sources that fit every cluster, such as Address and schema.org, appear in both maps. [Open Address](/resource/postgres/concept/address) to review the matches."
             },
             {
                 "widget": "table",

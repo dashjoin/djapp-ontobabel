@@ -5,5 +5,11 @@
     "roles": [
         "authenticated"
     ],
-    "query-pointer": "query.sql"
+    "query-pointer": "query.sql",
+    "arguments": {
+        "cluster": {
+            "type": "string",
+            "sample": "payments"
+        }
+    }
 }

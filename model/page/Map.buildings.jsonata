@@ -1,7 +1,7 @@
 (
   /* one row per concept, one column per source; every cell leads to the concept */
   $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
-  $r := $query('postgres', 'map');
+  $r := $query('postgres', 'map', {'cluster': 'buildings'});
   $distinct($r.concept_id).(
     $c := $;
     $rows := $r[concept_id = $c];

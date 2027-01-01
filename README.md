@@ -8,7 +8,7 @@ Every system already has an ontology: an API, a database schema and an OWL file 
 
 OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.
 
-**Status:** proof of concept with 6 concepts (Address, Refund, Dispute, Payout, Person, Customer) across 9 sources. The idea, the plan and the open questions are in the [design](docs/ontobabel-design.md).
+**Status:** proof of concept with 12 concepts across 12 sources in two clusters: **payments** (Refund, Dispute, Payout) and **buildings** (Site, Building, Floor, Room, Zone, Data point). Address, Person and Customer belong to both. The idea, the plan and the open questions are in the [design](docs/ontobabel-design.md).
 
 ## What it shows
 
@@ -18,7 +18,7 @@ OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/l
 | city | `addressLocality` | `admin_area_2` | `city` |
 | state or region | `addressRegion` | `admin_area_1` | `state` |
 
-- **The map**: which concept occurs in which source
+- **The map**: which concept occurs in which source, one map per cluster
 - **Concept pages**: the names each source uses for the same meaning, and the matches to review
 - **Suggested concepts**: names that recur across publishers and may be worth adding to the map
 - **Structure and source pages**: the fields of a structure, and what a source contributes to the map
@@ -33,6 +33,11 @@ The app suggests matches, and a person confirms them, because names mislead: a S
 | [PayPal APIs](https://github.com/paypal/paypal-rest-api-specifications): Orders, Payments, Invoicing, Catalog Products, Disputes, Payouts | OpenAPI | Apache-2.0 |
 | [schema.org](https://schema.org/docs/developers.html) | RDF (JSON-LD) | see the [schema.org terms](https://schema.org/docs/terms.html) |
 | [W3C vCard](https://www.w3.org/TR/vcard-rdf/) | RDF (JSON-LD) | see [W3C copyright](https://www.w3.org/copyright/) |
+| [BOT](https://w3c-lbd-cg.github.io/bot/), the Building Topology Ontology | RDF (JSON-LD) | CC BY 1.0 |
+| [Brick](https://brickschema.org) | RDF (JSON-LD) | BSD-3-Clause |
+| [RealEstateCore](https://www.realestatecore.io), read from the Brick file | RDF (JSON-LD) | BSD-3-Clause |
+
+Brick has deprecated its own classes for locations, such as Building and Floor, and refers to RealEstateCore instead. OntoBabel loads both and marks the deprecated ones.
 
 The files are downloaded when you load the data and are not part of this repository. OntoBabel is not affiliated with these publishers.
 
@@ -61,7 +66,7 @@ Set these environment variables for the platform, then start it:
 | `DASHJOIN_DATABASE_POSTGRES_URL` | only if the database is not at `jdbc:postgresql://localhost:5432/postgres`, e.g. when the platform runs in Docker |
 | `DJ_ADMIN_PASS` | password of the first user, `admin`. Only used if this folder has no `djusers.properties` yet |
 
-The [Dashjoin installation guide](https://dashjoin.github.io/platform/latest/installation/) describes the ways to run the platform. On the first start, the app creates its tables and the four concepts.
+The [Dashjoin installation guide](https://dashjoin.github.io/platform/latest/installation/) describes the ways to run the platform. On the first start, the app creates its tables and the first ten concepts.
 
 ### 3. Create `.env`
 
@@ -130,9 +135,10 @@ After pulling a newer file, click **Restore**. The file contains the user names 
 
 - **Values** such as an address are recognised by their fields: how much of the concept is covered, and how much of the structure is about it.
 - **Entities** such as a refund also need a fitting name, because many structures have an amount and a status.
+- **Parts** such as a floor are recognised by their exact name, because building ontologies give them few fields. Other parts next to them raise the score: a parent or child class, a field of that type, or the same parent class.
 - A field matches by its name or, failing that, by the first words of its description.
 
-The first four concepts and their search words are written by hand in [upload/init.sql](upload/init.sql). The rules are in `suggest-structures.query.sql` and `suggest-fields.query.sql` in `model/dj-query-catalog`.
+The first ten concepts and their search words are written by hand in [upload/init.sql](upload/init.sql). The rules are in `suggest-structures.query.sql` and `suggest-fields.query.sql` in `model/dj-query-catalog`.
 
 ## Adding a source
 
@@ -141,9 +147,11 @@ Add an entry to [upload/sources.json](upload/sources.json) and repeat step 4. No
 | `format` | What it reads |
 |---|---|
 | `openapi` | OpenAPI 3 as JSON |
-| `rdf` | RDFS and OWL ontologies as JSON-LD. Also set `prefix` to the ontology's own prefix in that file, e.g. `vcard` |
+| `rdf` | RDFS, OWL and SHACL ontologies as JSON-LD. Also set `namespace` to the start of the ontology's own IRIs, e.g. `https://w3id.org/bot#` |
 
-An ontology needs to say which class a property belongs to, with a domain, schema.org's `domainIncludes` or an OWL restriction. Properties without a class are not loaded. In vCard that applies to most of them, such as `hasEmail`; its Address is complete.
+Set `cluster` to `payments` or `buildings` to show a source in one map only. Without it, it appears in both. A new cluster also needs a table on the page Map and an entry in the menu.
+
+An ontology needs to say which class a property belongs to, with a domain, schema.org's `domainIncludes`, an OWL restriction or a SHACL property shape. Inherited properties stay with the parent class. Properties without a class are not loaded. In vCard that applies to most of them, such as `hasEmail`; its Address is complete.
 
 ## Tests
 

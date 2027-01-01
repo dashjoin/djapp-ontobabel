@@ -67,3 +67,24 @@ test('an address described with OWL restrictions is found too', async ({ dj }) =
     'address:country': `${address}:country-name`,
   });
 });
+
+test('parts of a building are found by name, and their neighbours raise the score', async ({ dj }) => {
+  await dj.login();
+  const score = async (concept: string, structure: string) => (await matches(dj, 'structure_match', `${concept}|${structure}`))[`${concept}|${structure}`]?.score;
+  for (const [concept, ...structures] of [
+    ['building', 'bot:Building', 'brick:Building', 'rec:Building'],
+    ['floor', 'bot:Storey', 'brick:Floor', 'rec:Level'],
+    ['room', 'bot:Space', 'rec:Room'],
+    ['site', 'bot:Site', 'brick:Site', 'rec:Site'],
+  ]) for (const s of structures) expect(await score(concept, s), s).toBeGreaterThanOrEqual(80);
+  // any place at all, not a room: the name fits, the position does not
+  expect(await score('room', 'rec:Space')).toBeLessThan(60);
+  // kinds of a part are not the part itself
+  expect(await score('zone', 'rec:HVACZone')).toBeUndefined();
+});
+
+test('an address connects the clusters', async ({ dj }) => {
+  await dj.login();
+  const id = 'address|rec:PostalAddress';
+  expect((await matches(dj, 'structure_match', id))[id].score).toBe(100);
+});

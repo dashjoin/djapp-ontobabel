@@ -19,6 +19,16 @@
       "id": "w3c",
       "name": "W3C",
       "website": "https://www.w3.org"
+    },
+    {
+      "id": "brick",
+      "name": "Brick Consortium",
+      "website": "https://brickschema.org"
+    },
+    {
+      "id": "rec",
+      "name": "RealEstateCore Consortium",
+      "website": "https://www.realestatecore.io"
     }
   ],
   "sources": [
@@ -29,7 +39,8 @@
       "format": "openapi",
       "url": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
       "license": "MIT",
-      "standing": "application"
+      "standing": "application",
+      "cluster": "payments"
     },
     {
       "id": "paypal-orders",
@@ -38,7 +49,8 @@
       "format": "openapi",
       "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json",
       "license": "Apache-2.0",
-      "standing": "application"
+      "standing": "application",
+      "cluster": "payments"
     },
     {
       "id": "paypal-payments",
@@ -47,7 +59,8 @@
       "format": "openapi",
       "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json",
       "license": "Apache-2.0",
-      "standing": "application"
+      "standing": "application",
+      "cluster": "payments"
     },
     {
       "id": "paypal-invoicing",
@@ -56,7 +69,8 @@
       "format": "openapi",
       "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json",
       "license": "Apache-2.0",
-      "standing": "application"
+      "standing": "application",
+      "cluster": "payments"
     },
     {
       "id": "paypal-products",
@@ -65,7 +79,8 @@
       "format": "openapi",
       "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json",
       "license": "Apache-2.0",
-      "standing": "application"
+      "standing": "application",
+      "cluster": "payments"
     },
     {
       "id": "paypal-disputes",
@@ -74,7 +89,8 @@
       "format": "openapi",
       "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json",
       "license": "Apache-2.0",
-      "standing": "application"
+      "standing": "application",
+      "cluster": "payments"
     },
     {
       "id": "paypal-payouts",
@@ -83,7 +99,8 @@
       "format": "openapi",
       "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json",
       "license": "Apache-2.0",
-      "standing": "application"
+      "standing": "application",
+      "cluster": "payments"
     },
     {
       "id": "schemaorg",
@@ -93,7 +110,7 @@
       "standing": "standard",
       "url": "https://schema.org/version/latest/schemaorg-current-https.jsonld",
       "license": "see https://schema.org/docs/terms.html",
-      "prefix": "schema"
+      "namespace": "https://schema.org/"
     },
     {
       "id": "vcard",
@@ -103,7 +120,40 @@
       "url": "https://www.w3.org/2006/vcard/ns.jsonld",
       "license": "see https://www.w3.org/copyright/",
       "standing": "standard",
-      "prefix": "vcard"
+      "namespace": "http://www.w3.org/2006/vcard/ns#"
+    },
+    {
+      "id": "bot",
+      "publisher": "w3c",
+      "title": "BOT",
+      "format": "rdf",
+      "url": "https://w3c-lbd-cg.github.io/bot/bot.jsonld",
+      "license": "CC-BY-1.0",
+      "standing": "standard",
+      "namespace": "https://w3id.org/bot#",
+      "cluster": "buildings"
+    },
+    {
+      "id": "brick",
+      "publisher": "brick",
+      "title": "Brick",
+      "format": "rdf",
+      "url": "https://brickschema.org/schema/Brick.jsonld",
+      "license": "BSD-3-Clause",
+      "standing": "standard",
+      "namespace": "https://brickschema.org/schema/Brick#",
+      "cluster": "buildings"
+    },
+    {
+      "id": "rec",
+      "publisher": "rec",
+      "title": "RealEstateCore",
+      "format": "rdf",
+      "url": "https://brickschema.org/schema/Brick.jsonld",
+      "license": "BSD-3-Clause",
+      "standing": "standard",
+      "namespace": "https://w3id.org/rec#",
+      "cluster": "buildings"
     }
   ]
 }

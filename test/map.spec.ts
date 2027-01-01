@@ -1,21 +1,45 @@
 import { expect, test } from '@dashjoin/test';
 import { failedCalls, testConcept } from './helpers';
 
-test('the map shows every concept for every source', async ({ dj, page }) => {
-  const failed = failedCalls(page);
+const maps: [string, string, string[]][] = [
+  ['payments', 'Payments: concepts and where they occur', ['Address', 'Refund', 'Dispute', 'Payout']],
+  ['buildings', 'Buildings: concepts and where they occur', ['Address', 'Site', 'Building', 'Floor', 'Room', 'Zone', 'Data point']],
+];
+for (const [cluster, title, concepts] of maps) {
+  test(`the ${cluster} map shows every concept for every source`, async ({ dj, page }) => {
+    const failed = failedCalls(page);
+    await dj.login();
+    await dj.goPage('Map');
+    const map = dj.widget(title);
+    const line = (concept: string) => map.locator('tbody tr').filter({ has: page.locator('td[data-column="concept"]').getByText(concept, { exact: true }) });
+
+    const rows = await dj.query('postgres', 'map', { cluster });
+    expect([...new Set(rows.map((r) => r.concept))]).toEqual(expect.arrayContaining(concepts));
+    for (const r of rows) {
+      const text = r.confirmed > 0 ? `✓ ${r.confirmed} confirmed` : r.suggested > 0 ? `? ${r.suggested} suggested` : 'no match';
+      await expect(line(r.concept).locator(`td[data-column="${r.source}"]`), `${r.concept} in ${r.source}`).toHaveText(text);
+    }
+    await expect(page.locator('[role="alert"]')).toHaveCount(0);
+    expect(failed).toEqual([]);
+  });
+}
+
+test('sources and concepts of one cluster stay out of the other', async ({ dj }) => {
+  await dj.login();
+  const names = async (cluster: string) => new Set((await dj.query('postgres', 'map', { cluster })).flatMap((r) => [r.concept, r.source]));
+  const [payments, buildings] = [await names('payments'), await names('buildings')];
+  for (const n of ['Refund', 'Stripe API', 'PayPal Orders']) expect([payments.has(n), buildings.has(n)], n).toEqual([true, false]);
+  for (const n of ['Floor', 'BOT', 'Brick', 'RealEstateCore']) expect([payments.has(n), buildings.has(n)], n).toEqual([false, true]);
+  for (const n of ['Address', 'schema.org']) expect([payments.has(n), buildings.has(n)], n).toEqual([true, true]);
+});
+
+test('a floor is shown in the words of each building ontology', async ({ dj, page }) => {
   await dj.login();
   await dj.goPage('Map');
-  const map = dj.widget('The map: concepts and where they occur');
-  const line = (concept: string) => map.locator('tbody tr').filter({ has: page.locator('td[data-column="concept"]').getByText(concept, { exact: true }) });
-
-  const rows = await dj.query('postgres', 'map');
-  expect([...new Set(rows.map((r) => r.concept))]).toEqual(expect.arrayContaining(['Address', 'Refund', 'Dispute', 'Payout']));
-  for (const r of rows) {
-    const text = r.confirmed > 0 ? `✓ ${r.confirmed} confirmed` : r.suggested > 0 ? `? ${r.suggested} suggested` : 'no match';
-    await expect(line(r.concept).locator(`td[data-column="${r.source}"]`), `${r.concept} in ${r.source}`).toHaveText(text);
-  }
-  await expect(page.locator('[role="alert"]')).toHaveCount(0);
-  expect(failed).toEqual([]);
+  const row = dj.widget('Buildings: one meaning, many names').locator('tbody tr').filter({ has: page.locator('td[data-column="meaning"]').getByText('Floor', { exact: true }) });
+  await expect(row.locator('td[data-column="BOT"]')).toContainText('Storey');
+  await expect(row.locator('td[data-column="RealEstateCore"]')).toContainText('Level');
+  await expect(row.locator('td[data-column="Brick"]')).toContainText('deprecated');
 });
 
 test('Address is shown in the words of each source', async ({ dj, page }) => {
@@ -51,7 +75,7 @@ test('the map leads to the concept page', async ({ dj, page }) => {
 test('a cell goes from no match to suggested to confirmed', async ({ dj, page }) => {
   await dj.login();
   const t = await testConcept(dj);
-  const cell = () => dj.widget('The map: concepts and where they occur')
+  const cell = () => dj.widget('Payments: concepts and where they occur')
     .locator('tbody tr', { hasText: t.concept.name }).locator(`td[data-column="${t.source.title}"]`);
   await dj.goPage('Map');
   await expect(cell()).toHaveText('no match');
