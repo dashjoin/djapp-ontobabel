@@ -318,7 +318,7 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 
 | Folder | Content |
 |---|---|
-| `assets` | logo, theme and login page |
+| `assets` | logo, theme, login page and demo video |
 | `check` | checks for pull requests |
 | `docs` | this guide and images |
 | `LICENSES` | the license of the links; the one of the code is in `LICENSE` |

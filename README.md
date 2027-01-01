@@ -4,6 +4,10 @@
 
 ![Overview: schema.org says addressLocality, PayPal admin_area_2 and Stripe city, and all mean the city of an address, so they are linked directly. Stripe and PayPal both say payout, but mean different things. You add web addresses, OntoBabel suggests links, people review them, and everyone can look up what something is called elsewhere.](docs/images/overview.svg)
 
+**Watch the demo** (77 seconds, no sound):
+
+[![Play the demo video: a Stripe address is typed in and shown in PayPal's words](docs/images/demo.jpg)](https://ontobabel.run.dashjoin.com/assets/demo.mp4)
+
 ## Summary
 
 Every system already has an ontology. An API, a JSON Schema and an OWL file each describe what an "address" or a "refund" is, whether or not anyone calls that an ontology. The usual way to connect them is one more model that everybody has to adopt, and that rarely happens.
