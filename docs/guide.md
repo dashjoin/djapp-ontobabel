@@ -17,7 +17,7 @@ How to set up, use and extend OntoBabel. What it is for and how well it works is
 
 ## Setup
 
-OntoBabel runs at <https://ontobabel.run.dashjoin.com>. Sign in with a Google account to look around; [adding sources and reviewing links](#who-can-do-what) needs the role `admin`. To run your own, follow these steps.
+OntoBabel runs at <https://ontobabel.run.dashjoin.com>. Sign in with Google or register to look around; [adding sources and reviewing links](#who-can-do-what) needs the role `admin`. To run your own, follow these steps.
 
 You need git, Docker with Docker Compose 2.24 or newer, and internet access. The app runs with Dashjoin's [docker-compose](https://github.com/dashjoin/docker-compose) setup, which is included as a git submodule and starts the platform and a PostgreSQL database.
 
@@ -86,11 +86,11 @@ Open <http://localhost:8080/page/Home> for an overview, or <http://localhost:808
 
 ## Who can do what
 
-People sign in with a local user or with Google. Google sign-in uses the Dashjoin cloud's login service.
+People sign in with a local user, with Google, or with an email address and password. They can register on the login page and reset their password there. A new account works once its email address is confirmed. Google and email accounts use the Dashjoin cloud's login service. The password of a local user can't be reset this way.
 
 | Role | Rights |
 |---|---|
-| `authenticated` | Read everything. The entry `@EVERYONE` in `model/tenantusers` gives this role to everyone who signs in, so **anyone with a Google account who can reach the app can read its data** |
+| `authenticated` | Read everything. The entry `@EVERYONE` in `model/tenantusers` gives this role to everyone who signs in, so **anyone with an email address who can reach the app can read its data** |
 | `admin` | Also add sources, review links and save |
 
 To make someone an admin, add a tenant user with their email address as ID, `active` set and the role `admin`.

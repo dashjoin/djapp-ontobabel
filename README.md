@@ -12,7 +12,7 @@ OntoBabel takes the opposite way. It reads published models as they are and link
 
 The proof of concept covers 33 sources from 22 publishers, with more than 10,000 classes and 58,000 properties. It is built with [Dashjoin](https://dashjoin.github.io/platform/latest/), the open-source platform for verifiable agentic engineering.
 
-**[Try it live](https://ontobabel.run.dashjoin.com)** (sign in with Google) · **[Run it yourself](docs/guide.md#setup)** · **[Contribute sources and links](docs/guide.md#sharing-sources-and-links)** · **[Guide](docs/guide.md)**
+**[Try it live](https://ontobabel.run.dashjoin.com)** (sign in with Google or register) · **[Run it yourself](docs/guide.md#setup)** · **[Contribute sources and links](docs/guide.md#sharing-sources-and-links)** · **[Guide](docs/guide.md)**
 
 ## 1. The problem
 

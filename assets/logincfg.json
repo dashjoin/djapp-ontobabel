@@ -67,6 +67,66 @@
                     "onClick": "$login(form.username, form.password)"
                   },
                   {
+                    "widget": "expansion",
+                    "text": "dj.forgotPassword",
+                    "children": [
+                      {
+                        "widget": "button",
+                        "text": "dj.sendResetMail",
+                        "schema": {
+                          "type": "object",
+                          "required": [
+                            "email"
+                          ],
+                          "properties": {
+                            "email": {
+                              "type": "string",
+                              "format": "email",
+                              "title": "dj.email",
+                              "autocomplete": "email",
+                              "class": "col-span-12"
+                            }
+                          }
+                        },
+                        "onClick": "$resetPassword(form.email)"
+                      }
+                    ]
+                  },
+                  {
+                    "widget": "expansion",
+                    "text": "dj.register",
+                    "children": [
+                      {
+                        "widget": "button",
+                        "text": "dj.register",
+                        "schema": {
+                          "type": "object",
+                          "required": [
+                            "email",
+                            "password"
+                          ],
+                          "properties": {
+                            "email": {
+                              "type": "string",
+                              "format": "email",
+                              "title": "dj.email",
+                              "autocomplete": "email",
+                              "class": "col-span-12"
+                            },
+                            "password": {
+                              "type": "string",
+                              "title": "dj.password",
+                              "writeOnly": true,
+                              "autocomplete": "new-password",
+                              "class": "col-span-12"
+                            }
+                          }
+                        },
+                        "onClick": "$register(form.email, form.password)"
+                      }
+                    ]
+                  },
+                  {
                     "widget": "text",
                     "text": "dj.orContinueWith",
                     "class": "text-center"
