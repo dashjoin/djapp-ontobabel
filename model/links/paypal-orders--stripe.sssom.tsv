@@ -1,0 +1,13 @@
+#curie_map:
+#  paypal-orders: https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json#
+#  stripe: https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json#
+#  semapv: https://w3id.org/semapv/vocab/
+#  skos: http://www.w3.org/2004/02/skos/core#
+#license: https://w3id.org/sssom/license/unspecified
+#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/paypal-orders--stripe.sssom.tsv
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_label	subject_type	mapping_date	comment
+paypal-orders:address_portable	skos:exactMatch		stripe:address	semapv:ManualMappingCuration	admin	rdfs class	2027-01-01	similar name, shared properties: line1, line2, postalcode
+paypal-orders:address_portable:address_line_1	skos:exactMatch		stripe:address:line1	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+paypal-orders:address_portable:address_line_2	skos:exactMatch		stripe:address:line2	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+paypal-orders:address_portable:admin_area_2	skos:exactMatch		stripe:address:city	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	found in the description
+paypal-orders:address_portable:postal_code	skos:exactMatch		stripe:address:postal_code	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name

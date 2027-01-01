@@ -1,0 +1,12 @@
+#curie_map:
+#  adyen-checkout: https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/CheckoutService-v72.json#
+#  stripe: https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json#
+#  semapv: https://w3id.org/semapv/vocab/
+#  skos: http://www.w3.org/2004/02/skos/core#
+#license: https://w3id.org/sssom/license/unspecified
+#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/adyen-checkout--stripe.sssom.tsv
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_label	subject_type	mapping_date	comment
+adyen-checkout:Address	skos:exactMatch		stripe:address	semapv:ManualMappingCuration	admin	rdfs class	2027-01-01	same name, shared properties: city, country, postalcode
+adyen-checkout:Address:city	skos:exactMatch		stripe:address:city	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+adyen-checkout:Address:country	skos:exactMatch		stripe:address:country	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+adyen-checkout:Address:postalCode	skos:exactMatch		stripe:address:postal_code	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name

@@ -1,0 +1,15 @@
+#curie_map:
+#  rec: https://brickschema.org/schema/Brick.jsonld#
+#  schema-org: https://schema.org/version/latest/schemaorg-current-https.jsonld#
+#  semapv: https://w3id.org/semapv/vocab/
+#  skos: http://www.w3.org/2004/02/skos/core#
+#license: https://w3id.org/sssom/license/unspecified
+#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/rec--schema-org.sssom.tsv
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_label	subject_type	mapping_date	comment
+rec:Person	skos:exactMatch		schema-org:Person	semapv:ManualMappingCuration	admin	rdfs class	2027-01-01	same name, shared properties: familyname, gender, givenname
+rec:Agent:isMemberOf	skos:exactMatch		schema-org:Person:memberOf	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+rec:Agent:owns	skos:exactMatch		schema-org:Person:owns	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+rec:Person:familyName	skos:exactMatch		schema-org:Person:familyName	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+rec:Person:gender	skos:exactMatch		schema-org:Person:gender	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+rec:Person:givenName	skos:exactMatch		schema-org:Person:givenName	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+rec:Person:image	skos:exactMatch		schema-org:Thing:image	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name

@@ -1,0 +1,18 @@
+#curie_map:
+#  square: https://raw.githubusercontent.com/square/connect-api-specification/master/api.json#
+#  stripe: https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json#
+#  semapv: https://w3id.org/semapv/vocab/
+#  skos: http://www.w3.org/2004/02/skos/core#
+#license: https://w3id.org/sssom/license/unspecified
+#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/square--stripe.sssom.tsv
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_label	subject_type	mapping_date	comment
+square:Address	skos:exactMatch		stripe:address	semapv:ManualMappingCuration	admin	rdfs class	2027-01-01	same name, shared properties: country, line1, line2, postalcode
+square:Payout	skos:exactMatch		stripe:payout	semapv:ManualMappingCuration	admin	rdfs class	2027-01-01	same name, shared properties: arrivaldate, destination
+square:Address:address_line_1	skos:exactMatch		stripe:address:line1	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+square:Address:address_line_2	skos:exactMatch		stripe:address:line2	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+square:Address:country	skos:exactMatch		stripe:address:country	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+square:Address:locality	skos:exactMatch		stripe:address:city	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	found in the description
+square:Address:postal_code	skos:exactMatch		stripe:address:postal_code	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+square:Payout:arrival_date	skos:exactMatch		stripe:payout:arrival_date	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+square:Payout:destination	skos:exactMatch		stripe:payout:destination	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+square:Payout:status	skos:exactMatch		stripe:payout:status	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name

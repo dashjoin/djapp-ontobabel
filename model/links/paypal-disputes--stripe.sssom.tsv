@@ -1,0 +1,13 @@
+#curie_map:
+#  paypal-disputes: https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json#
+#  stripe: https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json#
+#  semapv: https://w3id.org/semapv/vocab/
+#  skos: http://www.w3.org/2004/02/skos/core#
+#license: https://w3id.org/sssom/license/unspecified
+#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/paypal-disputes--stripe.sssom.tsv
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_label	subject_type	mapping_date	comment
+paypal-disputes:dispute	skos:exactMatch		stripe:dispute	semapv:ManualMappingCuration	admin	rdfs class	2027-01-01	same name, shared properties: amount, evidence, reason
+paypal-disputes:dispute:dispute_amount	skos:exactMatch		stripe:dispute:amount	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+paypal-disputes:dispute:evidences	skos:exactMatch		stripe:dispute:evidence	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+paypal-disputes:dispute:reason	skos:exactMatch		stripe:dispute:reason	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+paypal-disputes:dispute:status	skos:exactMatch		stripe:dispute:status	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name

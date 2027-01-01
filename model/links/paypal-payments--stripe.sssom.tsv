@@ -1,0 +1,11 @@
+#curie_map:
+#  paypal-payments: https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json#
+#  stripe: https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json#
+#  semapv: https://w3id.org/semapv/vocab/
+#  skos: http://www.w3.org/2004/02/skos/core#
+#license: https://w3id.org/sssom/license/unspecified
+#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/paypal-payments--stripe.sssom.tsv
+subject_id	predicate_id	predicate_modifier	object_id	mapping_justification	author_label	subject_type	mapping_date	comment
+paypal-payments:refund	skos:exactMatch		stripe:refund	semapv:ManualMappingCuration	admin	rdfs class	2027-01-01	same name, shared properties: amount
+paypal-payments:refund:amount	skos:exactMatch		stripe:refund:amount	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
+paypal-payments:refund:status	skos:exactMatch		stripe:refund:status	semapv:ManualMappingCuration	admin	rdf property	2027-01-01	same name
