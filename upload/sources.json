@@ -63,6 +63,24 @@
       "standing": "application"
     },
     {
+      "id": "paypal-disputes",
+      "publisher": "paypal",
+      "title": "PayPal Disputes",
+      "format": "openapi",
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json",
+      "license": "Apache-2.0",
+      "standing": "application"
+    },
+    {
+      "id": "paypal-payouts",
+      "publisher": "paypal",
+      "title": "PayPal Payouts",
+      "format": "openapi",
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json",
+      "license": "Apache-2.0",
+      "standing": "application"
+    },
+    {
       "id": "schemaorg",
       "publisher": "schemaorg",
       "title": "schema.org",

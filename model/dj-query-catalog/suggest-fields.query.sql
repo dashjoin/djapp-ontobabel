@@ -5,19 +5,24 @@ WITH syn AS (
   FROM field f JOIN structure s ON s.id = f.structure JOIN source o ON o.id = f.source
   WHERE f.path NOT LIKE '%.%' AND f.seen_at >= o.loaded_at
 ), named AS (
-  -- structures called like the concept: 2 = exactly ("refund"), 1 = a kind of it, by the last word ("fee_refund", "issuing.dispute")
+  -- structures called like the concept: 2 = exactly ("refund"), 1 = a kind of it, by the last word ("fee_refund", "issuing.dispute"), ignoring words that say nothing ("dispute_info")
   SELECT c.id AS concept, s.id AS structure, max(CASE WHEN regexp_replace(lower(s.name), '[^a-z0-9]', '', 'g') = trim(w) THEN 2 ELSE 1 END) AS name
   FROM concept c, unnest(string_to_array(c.synonyms, ',')) w, structure s
   WHERE regexp_replace(lower(s.name), '[^a-z0-9]', '', 'g') = trim(w)
-    OR lower(regexp_replace(s.name, '([a-z0-9])([A-Z])', '\1_\2', 'g')) ~ ('[^a-z0-9]' || trim(w) || '$')
+    OR lower(regexp_replace(s.name, '([a-z0-9])([A-Z])', '\1_\2', 'g')) ~ ('(^|[^a-z0-9])' || trim(w) || '([^a-z0-9](info|data|details?))?$')
   GROUP BY 1, 2
+), name_hit AS MATERIALIZED (
+  SELECT DISTINCT f.id AS field, f.structure, syn.relation, syn.concept FROM f JOIN syn ON f.norm = syn.word
 ), hit AS (
-  -- a field matches by its name, or else because the first words of its description name the meaning
-  SELECT f.id AS field, f.structure, syn.relation, syn.concept, min(CASE WHEN f.norm = syn.word THEN 1 ELSE 2 END) AS how
-  FROM f JOIN syn ON f.norm = syn.word
-    OR (length(syn.word) > 3 AND left(lower(f.description), 90) ~ ('\m' || syn.word || '\M')
-      AND NOT EXISTS (SELECT 1 FROM syn o WHERE o.concept = syn.concept AND o.word = f.norm))
-  GROUP BY 1, 2, 3, 4
+  -- a field matches by its name ...
+  SELECT field, structure, relation, concept, 1 AS how FROM name_hit
+  UNION ALL
+  -- ... or else because the first words of its description name the meaning. Only where two names fit already: fewer are never suggested
+  SELECT DISTINCT f.id, f.structure, syn.relation, syn.concept, 2
+  FROM (SELECT concept, structure FROM name_hit GROUP BY 1, 2 HAVING count(DISTINCT relation) >= 2) e
+  JOIN f ON f.structure = e.structure
+  JOIN syn ON syn.concept = e.concept AND length(syn.word) > 3 AND left(lower(f.description), 90) ~ ('\m' || syn.word || '\M')
+  WHERE NOT EXISTS (SELECT 1 FROM name_hit h WHERE h.field = f.id AND h.concept = e.concept)
 ), best AS (
   -- one relation per concept and field. A name match wins, and a description only counts for a meaning no other field of the structure has by name
   SELECT DISTINCT ON (concept, field) * FROM hit h

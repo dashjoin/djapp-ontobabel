@@ -22,7 +22,7 @@ on conflict do nothing;
 insert into concept(id,name,type,description,synonyms,sort) values
 ('refund','Refund','entity','Money that goes back to a customer for an earlier payment.','refund,refunddetail',2),
 ('dispute','Dispute','entity','An objection to a payment, raised by the cardholder or their bank. Also called a chargeback.','dispute,chargeback',3),
-('payout','Payout','entity','Money that a payment provider sends to a bank account or card of the business.','payout',4)
+('payout','Payout','entity','Money that a payment provider sends to the business itself, to its own bank account or card. Not to be confused with PayPal Payouts, which pay other people.','payout',4)
 on conflict do nothing;
 insert into concept_relation(id,concept,name,target,synonyms,sort) values
 ('refund:amount','refund','amount','Money','amount,refundamount',1),

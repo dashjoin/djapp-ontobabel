@@ -67,13 +67,13 @@ test('a name on the map leads to its structure, and from there to its source', a
   const failed = failedCalls(page);
   await dj.login();
   await dj.goPage('Map');
-  await dj.widget('Address: one meaning, many names').getByRole('link', { name: /^admin_area_2/ }).first().click();
+  await dj.widget('Address: one meaning, many names').locator('td[data-column="PayPal Orders"]').getByRole('link', { name: /^admin_area_2/ }).click();
   await expect(page.getByRole('heading', { name: 'address_portable', exact: true })).toBeVisible();
   const row = dj.widget('Fields').locator('tbody tr').filter({ has: page.locator('td[data-column="field"]').getByText('postal_code', { exact: true }) });
   await expect(row.locator('td[data-column="meaning"]')).toContainText('postal code');
 
-  await page.getByRole('link', { name: /^PayPal (Orders|Invoicing)$/ }).first().click();
-  await expect(page.getByRole('heading', { name: /^PayPal (Orders|Invoicing)$/ })).toBeVisible();
+  await page.getByRole('link', { name: 'PayPal Orders', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'PayPal Orders', exact: true })).toBeVisible();
   // the structures on the map come first
   await expect(dj.widget('Structures').locator('tbody tr').first().locator('td[data-column="concept"]')).toContainText('Address');
   await expect(page.locator('[role="alert"]')).toHaveCount(0);

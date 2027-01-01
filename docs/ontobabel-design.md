@@ -123,7 +123,7 @@ I compared the current public specs of Stripe, Adyen, PayPal, Square, commerceto
 | Payment | Partly: `PayAction`, `MoneyTransfer`, payment status; no payment record | All four |
 | **Refund** | Only refund types for return policies | All four |
 | **Dispute** | Nothing; the word doesn't appear in any definition | All four |
-| **Payout** | Nothing; the word doesn't appear in any definition | All four |
+| **Payout** | Nothing; the word doesn't appear in any definition | All four use the word, but not with one meaning: a Stripe payout goes to the business itself, PayPal Payouts pay other people. Adyen and Square still need checking |
 
 The finance ontology FIBO has `Payment`, `Payer` and `Payee`, but a search of its class names found no dispute, chargeback, payout or customer refund either. Other ontologies may cover them.
 
@@ -147,7 +147,7 @@ Gaps in the other direction include political exposure and beneficial ownership.
 | Source | Format | Content | License | Stage |
 |---|---|---|---|---|
 | [Stripe](https://github.com/stripe/openapi) | OpenAPI | 1,538 schemas, 8 MB | MIT | 0 |
-| [PayPal](https://github.com/paypal/paypal-rest-api-specifications) | OpenAPI | Orders, Payments, Invoicing, Products: 439 schemas | Apache-2.0 | 0 |
+| [PayPal](https://github.com/paypal/paypal-rest-api-specifications) | OpenAPI | Orders, Payments, Invoicing, Products, Disputes, Payouts: 615 schemas | Apache-2.0 | 0 |
 | [schema.org](https://schema.org/docs/developers.html) | RDF as JSON-LD | 1,016 classes | check vocabulary terms | 0 |
 | [Adyen](https://github.com/Adyen/adyen-openapi) | OpenAPI | Checkout and Legal Entity: 354 schemas | MIT | 1 |
 | [Square](https://github.com/square/connect-api-specification) | OpenAPI | 1,478 schemas | Apache-2.0 | 1 |
@@ -307,7 +307,7 @@ One loader per format, all writing the same records. Adding a format means addin
 3. **One concept, many perspectives.** Open Address: `city`, `city`, `admin_area_2`, `locality`, and the EU's `postName`. Nobody is wrong, but nobody could see it before.
 4. **The developer.** Paste a small customer API into Check my model and get concepts, a warning and an annotated version.
 5. **Person in control.** As curator, confirm one match and mark `adminUnitL1` and `admin_area_1` as a false friend.
-6. **The ontologist.** Open schema.org's source page: every provider has disputes and payouts, and schema.org has neither.
+6. **The ontologist.** Open schema.org's source page: every provider has disputes and refunds, and schema.org has no dispute and only refund types for return policies.
 7. **It travels.** Export Address as JSON Schema and the map as Ossie.
 8. **The reveal.** Connect a prepared database live and watch it take its place on the map. "These could be your systems."
 
@@ -334,6 +334,7 @@ Each stage ends with a clean `$djLint()` and app tests.
 - Only the tables and columns that stage 0 needs exist. `endpoint`, `change`, `watch` and `submission` are missing.
 - References are defined in Dashjoin, not as database foreign keys, because the load order of the tables is not fixed.
 - Matching uses rules only, no declared links. It covers Address, Refund, Dispute and Payout.
+- PayPal's Disputes and Payouts APIs are loaded too. The rules found PayPal's `dispute` without having been adjusted to it.
 - Values such as Address are recognised by their fields. Entities such as Refund also need a fitting name, because many structures have an amount and a status.
 - Loaders always update; they don't skip unchanged files yet.
 - There is no `curator` role yet: only `admin` can review.
