@@ -1,0 +1,9 @@
+{
+    "ID": "synced",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql"
+}

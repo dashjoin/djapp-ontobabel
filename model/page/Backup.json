@@ -14,7 +14,7 @@
                 "widget": "display",
                 "title": "Sources and decisions",
                 "card": true,
-                "display": "$call('compare-decisions').{'in the database': $count(lines), 'in the files': $count(saved), 'not saved yet': unsaved, 'only in the files': missing}"
+                "display": "$call('compare-decisions').{'in the database': $count(lines), 'in the files': $count(saved), 'not saved yet': unsaved, 'only in the files': missing, 'deleted in the files': $count(deleted) + $count(kept)}"
             },
             {
                 "widget": "button",

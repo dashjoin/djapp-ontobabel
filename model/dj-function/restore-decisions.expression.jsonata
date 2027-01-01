@@ -1,8 +1,16 @@
 (
   /* Brings the publishers, sources and decisions from the files into the database, loads sources that are new or have a new address, and looks for links.
      For publishers and sources the files count. Of two decisions on the same link the newer one counts, and on the same day the one in the database.
+     Entries that were deleted in the files since the last save or restore are removed here, too, but never decisions that are not saved.
      Can run again at any time. {'sources': [ids]} restores only these sources */
-  $saved := $call('compare-decisions', {'sources': sources}).saved;
+  $c := $call('compare-decisions', {'sources': sources});
+  $saved := $c.saved;
+  $gone := function($table) { [$c.deleted[table = $table].id] };
+  $gone('class_link').$delete('postgres', 'class_link', $);
+  $gone('property_link').$delete('postgres', 'property_link', $);
+  $gone('source').$query('postgres', 'delete-source', {'source': $});
+  /* most of them went with their last source */
+  $all('postgres', 'publisher')[id in $gone('publisher')].$delete('postgres', 'publisher', id);
   $text := function($v) { $exists($v) and $v != null ? $string($v) : '' };
   $differs := function($new, $old) { $count($filter($keys($new), function($k) { $text($lookup($new, $k)) != $text($lookup($old, $k)) })) > 0 };
   $of := function($table) { [$saved[table = $table]] };
@@ -18,7 +26,7 @@
     /* the version is that of the loaded file */
     $row := $merge([{'title': null, 'namespace': null, 'license': null}, $sift($, function($v, $k) { $not($k in ['table', 'version']) })]);
     $not($exists($old)) ? ($create('postgres', 'source', $row); {'id': id, 'load': true})
-      : $differs($row, $old) ? ($update('postgres', 'source', id, $row); {'id': id, 'load': url != $old.url})
+      : $differs($row, $old) ? ($update('postgres', 'source', id, url != $old.url ? $merge([$row, {'loaded_at': null}]) : $row); {'id': id, 'load': url != $old.url})
   );
   /* also those whose loading failed last time */
   $failed := $of('source').id[$exists($lookup($known, $)) and $not($lookup($known, $).loaded_at)];
@@ -34,6 +42,11 @@
   )};
   $links := $count($put('class_link', 'class')) + $count($put('property_link', 'property'));
   $new := $distinct($append([$sources[load].id], [$failed]));
-  $count($new) > 0 ? $call('load', {'sources': $new}) : $call('suggest');
+  $message := $count($new) > 0 ? $try(function() {$call('load', {'sources': $new})}, function($e) {($call('suggest'); $e.message)}) : ($call('suggest'); '');
+  $call('remember-files', {'sources': sources});
+  $removed := $count($c.deleted[file]);
   'Restored: ' & $count($sources) & ' sources, ' & $links & ' decisions'
+    & ($count($c.deleted) > 0 ? '. Removed: ' & $count($gone('source')) & ' sources, ' & $removed & ' decisions' : '')
+    & ($count($c.kept) > 0 ? '. Deleted in the files, but kept because of decisions that are not saved: ' & $join($c.kept, ', ') : '')
+    & ($contains($message, 'Not loaded: ') ? '. Not loaded: ' & $substringAfter($message, 'Not loaded: ') : '')
 )

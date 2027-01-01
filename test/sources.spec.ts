@@ -52,6 +52,15 @@ test('only web addresses of known formats can be added', async ({ dj }) => {
   expect(Object.keys(await counts(dj))).toEqual(before);
 });
 
+test('a file that cannot be loaded does not stop the others', async ({ dj }) => {
+  test.setTimeout(90_000);
+  await dj.login();
+  const before = await counts(dj);
+  const url = (await dj.read(db, 'source', 'bot')).url;
+  expect(await call(dj, 'load', { urls: ['https://example.com/missing.json', url] })).toMatch(/^1 loaded: bot\. Not loaded: https:\/\/example\.com\/missing\.json \(.*404.*\)$/);
+  expect(await counts(dj)).toEqual(before);
+});
+
 test('an ontology added in git without a namespace gets the main one of its file', async ({ dj }) => {
   await dj.login();
   const cls = (iri: string) => ({ '@id': iri, '@type': ['http://www.w3.org/2002/07/owl#Class'] });

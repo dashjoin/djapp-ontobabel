@@ -97,6 +97,75 @@ test('a table and a source edited in git reach the database', async ({ dj }) => 
   await dj.expression(`$delete('config', 'links', '${fileOf(a, b)}')`);
 });
 
+test('what is deleted in git is removed, but nothing unsaved', async ({ dj }) => {
+  await dj.login();
+  const w = word(dj);
+  const a = await testSource(dj, 'a', w, ['alpha']);
+  const b = await testSource(dj, 'b', w, ['alpha']);
+  const c = await testSource(dj, 'c', w, ['alpha']);
+  const d = await testSource(dj, 'd', w, ['alpha']);
+  const sources = [a, b, c, d].map(sourceOf);
+  const add = (x: string, y: string) => call(dj, 'link', { table: 'class_link', a: x, b: y });
+  const deleteFile = (table: string, id: string) => dj.expression(`$delete('config', '${table}', '${id}')`);
+  const exists = async (source: string) => (await dj.expression(`$count($all('${db}', 'source')[id = '${source}'])`)) === 1;
+  await add(a, b);
+  await add(a, c);
+  await call(dj, 'save-decisions', { sources });
+
+  /* one decision is deleted in git, another one too, but it was changed here since */
+  await review(dj, 'class_link', [link(a, c)], 'rejected');
+  await deleteFile('links', fileOf(a, b));
+  await deleteFile('links', fileOf(a, c));
+  await expect(call(dj, 'save-decisions', { sources })).rejects.toThrow(/1 entries were deleted in the files. Restore first/);
+  expect(await call(dj, 'restore-decisions', { sources })).toBe('Restored: 0 sources, 0 decisions. Removed: 0 sources, 1 decisions');
+  expect(await statusOf(dj, 'class_link', link(a, b))).not.toBe('approved');
+  expect(await statusOf(dj, 'class_link', link(a, c))).toBe('rejected');
+
+  /* d has nothing unsaved, c has the decision from above */
+  for (const s of [c, d].map(sourceOf)) {
+    await deleteFile('source', s);
+    await deleteFile('publisher', s);
+  }
+  const message = await call(dj, 'restore-decisions', { sources });
+  expect(message).toBe(`Restored: 0 sources, 0 decisions. Removed: 1 sources, 0 decisions. Deleted in the files, but kept because of decisions that are not saved: ${sourceOf(c)}`);
+  expect(await exists(sourceOf(d))).toBe(false);
+  expect(await dj.expression(`$count($all('${db}', 'publisher')[id = '${sourceOf(d)}'])`)).toBe(0);
+  expect(await exists(sourceOf(c))).toBe(true);
+  expect(await exists(sourceOf(a))).toBe(true);
+  /* now c counts as new, and can be saved again */
+  expect(await call(dj, 'restore-decisions', { sources })).toBe('Restored: 0 sources, 0 decisions');
+  await call(dj, 'save-decisions', { sources });
+  expect(await call(dj, 'compare-decisions', { sources })).toMatchObject({ unsaved: 0, missing: 0, deleted: [], kept: [] });
+});
+
+test('a source that was never saved survives a restore', async ({ dj }) => {
+  await dj.login();
+  const a = await testSource(dj, 'a', word(dj), ['alpha']);
+  const sources = [sourceOf(a)];
+  expect(await call(dj, 'restore-decisions', { sources })).toBe('Restored: 0 sources, 0 decisions');
+  expect(await dj.read(db, 'source', sources[0])).toMatchObject({ id: sources[0] });
+});
+
+test('a broken address does not stop the restore', async ({ dj }) => {
+  await dj.login();
+  const w = word(dj);
+  const a = await testSource(dj, 'a', w, ['alpha']);
+  const b = await testSource(dj, 'b', w, ['alpha']);
+  const sources = [a, b].map(sourceOf);
+  await call(dj, 'link', { table: 'class_link', a, b });
+  await call(dj, 'save-decisions', { sources });
+  await call(dj, 'remove-source', { source: sourceOf(b) });
+  /* the test addresses do not exist */
+  const problem = new RegExp(`^Restored: 1 sources, 1 decisions\\. Not loaded: https://example.com/${sourceOf(b)}.json \\(.*404.*\\)$`);
+  expect(await call(dj, 'restore-decisions', { sources })).toMatch(problem);
+  expect(await dj.read(db, 'class_link', link(a, b))).toMatchObject({ status: 'approved' });
+  /* tried again the next time, also after a new address */
+  expect(await call(dj, 'restore-decisions', { sources })).toMatch(/^Restored: 0 sources, 0 decisions\. Not loaded: /);
+  await dj.expression(`$update('config', 'source', '${sourceOf(a)}', {'url': 'https://example.com/${sourceOf(a)}-new.json'})`);
+  for (const n of [1, 0]) expect(await call(dj, 'restore-decisions', { sources })).toMatch(new RegExp(`^Restored: ${n} sources, 0 decisions\\. Not loaded: .*${sourceOf(a)}-new.json`));
+  expect(await dj.expression(`$count($all('${db}', 'class')[source = '${sourceOf(a)}'])`)).toBe(1);
+});
+
 test('the backup page compares the database with the files', async ({ dj, page }) => {
   const failed = failedCalls(page);
   await dj.login();

@@ -1,10 +1,10 @@
 (
   /* Loads sources and looks for links: {'urls': [...]} adds new ones, {'sources': [...]} loads known ones again, without both all are loaded again.
-     Everything about a source comes from its file. Titles and publishers that a person has changed stay as they are */
+     Everything about a source comes from its file. Titles and publishers that a person has changed stay as they are.
+     A file that cannot be loaded does not stop the others. It is an error only if none could be loaded */
   $known := $all('postgres', 'source');
   $wanted := $distinct($exists(urls) ? [urls.$trim($)] : $exists(sources) ? ($s := sources; $known[id in $s].url) : $known.url);
-  $loaded := $wanted.(
-    $url := $;
+  $results := $wanted.($url := $; $try(function() {(
     $contains($url, /^(https?:\/\/|file:upload\/)/) ? true : $error('Not a web address: ' & $url);
     $doc := $contains($url, /\.ya?ml$/) ? $openYaml($url) : $openJson($url);
     $rows := [$all('postgres', 'source')[url = $url]];
@@ -24,7 +24,11 @@
       $query('postgres', 'write-source', {'source': $string($r.source), 'publisher': $string($r.publisher), 'classes': $string([$r.class]), 'properties': $string([$r.property])});
       $r.source.id
     )
-  );
+  )}, function($e) {{'url': $url, 'error': $replace($e.message, /^([a-zA-Z]+\.)+[a-zA-Z]+: /, '')}}));
+  $loaded := [$results[$type($) = 'string']];
+  $failed := [$results[$type($) = 'object']];
+  $problems := $count($failed) > 0 ? 'Not loaded: ' & $join($failed.(url & ' (' & error & ')'), ', ') : '';
+  $count($loaded) = 0 and $count($failed) > 0 ? $error($problems);
   $call('suggest');
-  $count($loaded) & ' loaded: ' & $join($loaded, ', ')
+  $count($loaded) & ' loaded: ' & $join($loaded, ', ') & ($problems ? '. ' & $problems : '')
 )

@@ -4,6 +4,8 @@
      saving before restoring would lose them. {'sources': [ids]} saves only these sources */
   $c := $call('compare-decisions', {'sources': sources});
   $c.missing > 0 and $not(remove = true) ? $error($c.missing & ' saved entries are not in the database. Restore them first, or save and remove them');
+  $deleted := $count($c.deleted) + $count($c.kept);
+  $deleted > 0 and $not(remove = true) ? $error($deleted & ' entries were deleted in the files. Restore first, or they would be written again');
   $text := function($v) { $exists($v) and $v != null ? $string($v) : '' };
   $differs := function($new, $old) { $count($filter($keys($new), function($k) { $text($lookup($new, $k)) != $text($lookup($old, $k)) })) > 0 };
   /* creates or updates a file, returns 1 if it changed */
@@ -42,5 +44,6 @@
   ];
   $gone.$delete('config', table, id);
   $n := $count($publishers) + $count($sources) + $count($tables) + $count($gone);
+  $call('remember-files', {'sources': sources});
   $n = 0 ? 'Nothing to save' : $n & ' files changed. Commit them to share them'
 )

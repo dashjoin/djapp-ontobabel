@@ -1,0 +1,19 @@
+{
+    "ID": "write-synced",
+    "type": "write",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "rows": {
+            "type": "string",
+            "sample": "[]"
+        },
+        "checked": {
+            "type": "string",
+            "sample": "[]"
+        }
+    }
+}

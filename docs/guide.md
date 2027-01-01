@@ -149,10 +149,14 @@ The page **Backup** (role `admin`) moves entries between the database and the fi
 | Button | Meaning |
 |---|---|
 | **Save** | Writes what changed. Refuses if the files have entries that the database lacks, so that a new setup can't erase them |
-| **Restore** | Brings the files into the database and loads new sources. For sources and publishers the files count, so save your own changes first. If both have a decision on the same link, the newer one counts, and on the same day the one in the database. A decision you took back after saving comes back |
+| **Restore** | Brings the files into the database and loads new sources. For sources and publishers the files count, so save your own changes first. If both have a decision on the same link, the newer one counts, and on the same day the one in the database. A decision you took back after saving comes back. What was deleted in the files since the last save or restore is removed from the database, too |
 | **Save and remove** | Also removes saved entries that are no longer in the database, e.g. after you removed a source |
 
-After pulling, click **Restore**.
+After pulling, click **Restore**. **Save** asks for it if entries were deleted in the files, because it would write them again.
+
+- **Nothing unsaved gets lost.** Entries that were never in the files stay, and so do decisions you changed after saving. A source that was deleted in the files stays if it has decisions that are not saved. The message names it, and **Save** would write it back.
+- **A source that cannot be loaded does not stop the others.** The message names it with the reason. The next **Restore** tries it again.
+- **The app has to know what was there before.** It notes that on each save and restore, so deletions count from the first one on.
 
 ### The link tables
 
@@ -258,6 +262,7 @@ Known weak spots: the EU `Location` is a place, while Square's is a shop. The EU
 | `property` | `id`, `class` →, `name`, `iri`, `type`, `targets`, `required`, `description`, `key`, `same_as` |
 | `class_link` | `id`, `class1` →, `class2` →, `status`, `score`, `reason`, `reviewed_by`, `reviewed_at` |
 | `property_link` | the same with `property1` →, `property2` → |
+| `synced` | `id`, `line`: the entries that were the same in the database and in the files after the last save or restore |
 | `embedding`, `similar_property` | what the language model read and found. Can be computed again at any time |
 
 - A link is suggested, declared, approved or rejected.

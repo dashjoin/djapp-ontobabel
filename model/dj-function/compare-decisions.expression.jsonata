@@ -1,6 +1,8 @@
 (
   /* Compares what people entered with the files in git: model/publisher and model/source with one file each, and model/links with one
-     SSSOM table per pair of sources. Returns both sides as entries of the same form. {'sources': [ids]} looks only at these sources */
+     SSSOM table per pair of sources. Returns both sides as entries of the same form. {'sources': [ids]} looks only at these sources.
+     The table synced holds the entries that were in both places after the last save or restore. One that is missing in the files since then was deleted in git,
+     while one that was never there is new in the database */
   $only := sources;
   $in := function($ids) { $not($exists($only)) or $count($ids[$ in $only]) > 0 };
   $clean := function($r) { $sift($r, function($v) { $v != null and $v != '' }) };
@@ -35,11 +37,29 @@
   $savedLines := [$saved.$string()];
   $key := function($r) { $r.table & ' ' & $r.id };
   $keys := [$now.$key($)];
+  $savedKeys := [$saved.$key($)];
+  $known := [$query('postgres', 'synced').line.$parseJson($)];
+  $synced := $scope([$known[table = 'source']], [$known[table = 'publisher']], [$known[file]]);
+  $candidates := [$synced[$not($key($) in $savedKeys) and $key($) in $keys]];
+  /* a decision that was changed here after the last save stays */
+  $links := [$candidates[file][$string($) in $lines]];
+  $linkKeys := [$links.$key($)];
+  /* and so does a source with decisions that are saved nowhere, because they would be lost with it */
+  $unsaved := [$now[file][$not($string($) in $savedLines) and $not($key($) in $linkKeys)].sources];
+  $sources := [$candidates[table = 'source'][$not(id in $unsaved)]];
+  $kept := [$candidates[table = 'source'][id in $unsaved].id];
+  $used := [$all('postgres', 'source')[$not(id in $sources.id)].publisher];
+  $publishers := [$candidates[table = 'publisher'][$not(id in $used)]];
   {
     'now': [$now^(table, id)],
     'saved': $saved,
     'lines': $lines,
     'unsaved': $count($lines[$not($ in $savedLines)]),
-    'missing': $count($saved[$not($key($) in $keys)])
+    'missing': $count($saved[$not($key($) in $keys)]),
+    'deleted': $append($append($publishers, $sources), $links),
+    'kept': $kept,
+    /* for the table synced: what is the same in both places now, and what no longer is */
+    'same': [$now[$key($) in $savedKeys and ($not($exists(file)) or $string($) in $savedLines)].{'id': $key($), 'line': $string($)}],
+    'synced': [$synced.$key($)]
   }
 )

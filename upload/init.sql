@@ -33,6 +33,8 @@ g as (select r.id, min(x) as grp from r group by r.id),
 d as (select g.id, grp, count(*) as n from g join e on e.a = g.id group by 1, 2),
 s as (select k.source, sum(n) as n from d join class k on k.id = d.id group by 1)
 select d.id, first_value(d.id) over (partition by grp order by d.n desc, coalesce(s.n, 0) desc, d.id) from d left join class k on k.id = d.id left join s on s.source = k.source';
+-- what was the same in the database and in the files after the last save or restore, see compare-decisions
+create table if not exists synced(id text primary key, line text);
 -- descriptions as vectors of a language model, by the hash of their text, and the pairs of properties whose descriptions are alike. Both can be computed again at any time, see find-similar
 create table if not exists embedding(key text primary key, vector real[], bits bit varying);
 create table if not exists similar_property(id text primary key, property1 text, property2 text, similarity real);

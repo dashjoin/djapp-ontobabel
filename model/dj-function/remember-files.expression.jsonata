@@ -1,0 +1,6 @@
+(
+  /* Notes which entries are in the database and in the files, after saving or restoring, see compare-decisions. {'sources': [ids]} looks only at these sources */
+  $c := $call('compare-decisions', {'sources': sources});
+  $query('postgres', 'write-synced', {'rows': $string($c.same), 'checked': $string($c.synced)});
+  $count($c.same) & ' entries are in both'
+)
