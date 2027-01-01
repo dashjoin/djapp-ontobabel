@@ -51,7 +51,8 @@
     ])
   };
   $walk := function($p, $required, $prefix, $depth) {
-    $each($p, function($v, $k) {(
+    /* FHIR adds a technical field _title to each title, which says nothing of its own */
+    $each($sift($p, function($v, $k) { $not($substring($k, 0, 1) = '_' and $exists($lookup($p, $substring($k, 1)))) }), function($v, $k) {(
       $inner := $v.type = 'array' ? $v.items : $v;
       [
         {'name': $prefix & $k, 'type': $kind($v), 'required': $k in $required, 'description': $v.description, 'targets': $join($refs($v).($id & ':' & $name($)), ' ')},

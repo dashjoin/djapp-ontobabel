@@ -33,3 +33,13 @@ g as (select r.id, min(x) as grp from r group by r.id),
 d as (select g.id, grp, count(*) as n from g join e on e.a = g.id group by 1, 2),
 s as (select k.source, sum(n) as n from d join class k on k.id = d.id group by 1)
 select d.id, first_value(d.id) over (partition by grp order by d.n desc, coalesce(s.n, 0) desc, d.id) from d left join class k on k.id = d.id left join s on s.source = k.source';
+-- descriptions as vectors of a language model, by the hash of their text, and the pairs of properties whose descriptions are alike. Both can be computed again at any time, see find-similar
+create table if not exists embedding(key text primary key, vector real[], bits bit varying);
+create table if not exists similar_property(id text primary key, property1 text, property2 text, similarity real);
+-- what the model gets to read of a property
+create or replace function property_text(name text, description text) returns text language sql immutable as 'select name || '': '' || left(description, 500)';
+create or replace function dot(a real[], b real[]) returns real language sql immutable as 'select sum(x * y)::real from unnest(a, b) u(x, y)';
+-- the properties whose descriptions are compared: those of linked classes, with a description that says something
+create or replace function comparable_properties() returns table(hub text, publisher text, id text, name text, description text) language sql stable as '
+select g.hub, s.publisher, p.id, p.name, p.description from class_groups(''{suggested,declared,approved}'') g join class k on k.id = g.id join source s on s.id = k.source join property p on p.class = g.id
+where length(p.description) > 20 and p.name not like ''%.%'' and p.key not in (''id'', ''object'', ''link'', ''metadata'', ''livemode'', ''type'', ''deleted'')';

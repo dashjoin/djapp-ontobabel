@@ -90,7 +90,7 @@ function parseFiles(files, problem) {
   }
   for (const file of files.keys())
     if (file.endsWith('.sssom.tsv') && !pointers.has(file.slice('model/links/'.length, -'.sssom.tsv'.length)))
-      problem('error', file, 1, 'The .json file next to it is missing, see "The link tables" in the README');
+      problem('error', file, 1, 'The .json file next to it is missing, see "The link tables" in docs/guide.md');
   return state;
 }
 

@@ -1,0 +1,7 @@
+{
+    "ID": "translator",
+    "layout": {
+        "widget": "react-component",
+        "source-pointer": "tsx"
+    }
+}

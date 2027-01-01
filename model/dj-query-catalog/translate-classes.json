@@ -1,0 +1,9 @@
+{
+    "ID": "translate-classes",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql"
+}

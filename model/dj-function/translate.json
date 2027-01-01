@@ -1,0 +1,9 @@
+{
+    "ID": "translate",
+    "djClassName": "org.dashjoin.function.Invoke",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "expression-pointer": "expression.jsonata"
+}

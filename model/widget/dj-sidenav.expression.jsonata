@@ -1,5 +1,6 @@
 [
   {'text': 'Groups', 'icon': 'workspaces', 'href': '/page/Groups'},
+  {'text': 'Translate', 'icon': 'translate', 'href': '/page/Translate'},
   {'text': 'Network', 'icon': 'hub', 'href': '/page/Network'},
   {'text': 'Review', 'icon': 'rule', 'href': '/page/Review', 'roles': ['admin']},
   {'text': 'Sources', 'icon': 'source', 'href': '/page/Sources'},

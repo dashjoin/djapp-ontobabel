@@ -8,7 +8,15 @@
         "children": [
             {
                 "widget": "markdown",
-                "markdown": "# Review\nDo these mean the same? Approve or reject, best suggestions first. Approving two classes also approves their properties with the same name; the other properties then appear in the second table. After a rejection, the next best partner is suggested.\n\nLinks that a file itself states are **declared** and need no approval. They are listed with the decisions, where you can reject them."
+                "markdown": "# Review\nDo these mean the same? Approve or reject, best suggestions first. Approving two classes also approves their properties with the same name; the other properties then appear in the second table. After a rejection, the next best partner is suggested.\n\nLinks that a file itself states are **declared** and need no approval. They are listed with the decisions, where you can reject them.\n\n**Compare descriptions** lets a language model on your own computer (Ollama) look for properties that are described alike. The first time takes about a minute."
+            },
+            {
+                "widget": "button",
+                "text": "Compare descriptions",
+                "roles": [
+                    "admin"
+                ],
+                "onClick": "($r := $call('find-similar'); $refresh(); $r)"
             },
             {
                 "widget": "table",

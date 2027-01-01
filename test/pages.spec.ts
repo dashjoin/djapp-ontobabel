@@ -71,7 +71,7 @@ test('every menu entry opens a page without errors', async ({ dj, page }) => {
   expect(entries).toContain('/page/Groups');
   for (const href of entries) {
     await page.goto(new URL(href, process.env.DJ_URL).toString());
-    const content = href === '/page/Backup' ? dj.widget('Sources and decisions') : page.locator('section[data-widget="table"] tbody tr').first();
+    const content = href === '/page/Backup' ? dj.widget('Sources and decisions') : href === '/page/Translate' ? page.getByTestId('fields').locator('tbody tr').first() : page.locator('section[data-widget="table"] tbody tr').first();
     await expect(content, href).toBeVisible();
     await expect(page.locator('[role="alert"]'), href).toHaveCount(0);
   }

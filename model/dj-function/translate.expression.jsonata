@@ -1,0 +1,94 @@
+(
+  /* Turns a record of one class into the form of a linked class: {'from': class id, 'to': class id, 'record': {...}}.
+     Returns the result, the same as a JSONata mapping, and a row per field. The mapping is not run here, because names in it come from the sources.
+     status: copied; converted; check: taken over, but a person should look; open: left out, because it may be wrong; gap: no partner; missing: required, but nothing fits */
+  $type(record) = 'object' ? true : $error('Paste one record: a JSON object in curly brackets');
+  from = to ? $error('Choose two different classes');
+  $start := record;
+  $has := function($p, $pattern) { $p.description ? $contains($p.description, $pattern) : false };
+  /* names come from files that anybody may contribute, so they must not be able to end their quotes: a name with a backtick is never used */
+  $quote := function($name) { $contains($name, /^[A-Za-z_][A-Za-z0-9_]*$/) and $not($name in ['and', 'or', 'in', 'true', 'false', 'null', 'function']) ? $name : '`' & $name & '`' };
+  $text := function($name) { '"' & $replace($replace($name, '\\', '\\\\'), '"', '\\"') & '"' };
+  $money := /amount|total|price|balance|cost|fee|value/i;
+  $cents := /smallest|in cents|minor unit/i;
+  /* an API counts all its amounts in the same unit, but often says so at some of them only */
+  $inCents := function($properties) { $count($properties[description and $contains(description, $cents)]) > 0 };
+  /* what happens to one simple value: {'status', 'code', 'value', 'note'}. code is the mapping of it, value its result */
+  $simple := function($a, $b, $v, $x, $centsA, $centsB) {(
+    /* ten digits in a field for a time are seconds since 1970, even if nobody says so */
+    $epochA := $has($a, /epoch|unix time/i) or ($type($v) = 'number' and $v > 1e9 and $v < 4e9 and $contains($a.name, /date|time|created|updated|expires|_at$/i));
+    $epochB := $has($b, /epoch|unix time/i);
+    $timeB := $has($b, /RFC ?3339|ISO.?8601|timestamp|date and time|date-time/i);
+    $dayB := $has($b, /YYYY-MM-DD/);
+    $amount := ($type($v) = 'number' or ($type($v) = 'string' and $contains($v, /^-?\d+(\.\d+)?$/))) and $contains($a.name & ' ' & $b.name, $money);
+    $number := $b.type in ['integer', 'number'];
+    $amount and $centsA != $centsB ? {'status': 'open', 'note': 'The unit differs: ' & ($centsA ? 'here' : 'there') & ' it is the smallest one, such as cents, so most amounts are off by a factor of 100'}
+      : $epochA and $type($v) = 'number' and $not($epochB) ? ($dayB ? {'status': 'converted', 'code': '$substring($fromMillis(' & $x & ' * 1000), 0, 10)', 'value': $substring($fromMillis($v * 1000), 0, 10), 'note': 'Seconds since 1970 to a day'}
+          : $timeB ? {'status': 'converted', 'code': '$fromMillis(' & $x & ' * 1000)', 'value': $fromMillis($v * 1000), 'note': 'Seconds since 1970 to a date and time'}
+          : {'status': 'open', 'note': 'Seconds since 1970 here, something else there'})
+      : $epochB and $type($v) = 'string' ? ($contains($v, /^\d{4}-\d\d-\d\d/) ? {'status': 'converted', 'code': '$floor($toMillis(' & $x & ') / 1000)', 'value': $floor($toMillis($v) / 1000), 'note': 'Date to seconds since 1970'} : {'status': 'open', 'note': 'Seconds since 1970 there, something else here'})
+      : $number and $type($v) = 'string' ? ($contains($v, /^-?\d+(\.\d+)?$/) ? {'status': $amount ? 'check' : 'converted', 'code': '$number(' & $x & ')', 'value': $number($v), 'note': 'Text to number'} : {'status': 'open', 'note': 'A text here, a number there'})
+      : $b.type = 'string' and $type($v) in ['number', 'boolean'] ? {'status': $amount ? 'check' : 'converted', 'code': '$string(' & $x & ')', 'value': $string($v), 'note': ($type($v) = 'number' ? 'Number' : 'Yes or no') & ' to text'}
+      : $b.type = 'boolean' and $type($v) != 'boolean' ? {'status': 'open', 'note': 'Yes or no there, something else here'}
+      : $amount and $not($centsA) ? {'status': 'check', 'code': $x, 'value': $v, 'note': 'Neither side says in which unit the amount is'}
+      : $contains($a.name & ' ' & $b.name, /(status|state|type|reason|category|method)( |$)/i) and ($a.choice or $b.choice or $has($a, /one of|can be|possible values|whether/i) or $has($b, /one of|can be|possible values|whether/i)) and $not($has($a, /ISO|province/)) ?
+          {'status': 'check', 'code': $x, 'value': $v, 'note': 'Each side has its own list of values'}
+      : {'status': 'copied', 'code': $x, 'value': $v}
+  )};
+  /* one level of the record. Returns {'code', 'value', 'rows'} */
+  $level := function($from, $to, $rec, $pathA, $pathB) {(
+    $listA := $query('postgres', 'translate-properties', {'class': $from});
+    $listB := $query('postgres', 'translate-properties', {'class': $to});
+    $as := $listA{name: $};
+    $bs := $listB{name: $};
+    $centsA := $inCents($listA);
+    $centsB := $inCents($listB);
+    $pairs := $query('postgres', 'translate-pairs', {'from': $from, 'to': $to}){name1: $};
+    $fields := [$keys($rec)].(
+      $name := $;
+      $v := $lookup($rec, $name);
+      $a := $lookup($as, $name);
+      $pair := $lookup($pairs, $name);
+      $b := $exists($pair) ? $lookup($bs, $pair.name2);
+      $row := {'field': $pathA & $name, 'value': $v};
+      $row := $exists($pair) ? $merge([$row, {'to': $pathB & $pair.name2, 'approved': $pair.approved}]) : $row;
+      $x := $quote($name);
+      $many := $type($v) = 'array';
+      $first := $many ? $v[0] : $v;
+      $list := $b.type = 'array';
+      /* ontologies don't limit how many values there are */
+      $free := $exists($b) and $not($b.type in ['string', 'integer', 'number', 'boolean', 'object', 'reference', 'variant', 'array']);
+      $v = null or ($many and $count($v) = 0) ? {'rows': []}
+        : $not($exists($a)) ? {'rows': [$merge([$row, {'status': 'gap', 'note': 'Not a field of this class'}])]}
+        : $not($exists($pair)) ? {'rows': [$merge([$row, {'status': 'gap', 'note': $name in ['id', 'object', 'metadata', 'livemode'] ? 'Belongs to this system only' : 'No linked field there'}])]}
+        : $contains($name, '`') ? {'rows': [$merge([$row, {'status': 'open', 'note': 'This name cannot be used in a mapping'}])]}
+        : $many and $count($v) > 1 and $not($list or $free) ? {'rows': [$merge([$row, {'status': 'open', 'note': 'Several values here, only one there'}])]}
+        : $type($first) = 'object' ? (
+            $exists($pair.nested1) and $pair.nested1 and $pair.nested2 ? (
+              $down := function($r) { $level($pair.nested1, $pair.nested2, $r, $pathA & $name & '.', $pathB & $pair.name2 & '.') };
+              /* the mapping has to cover the fields of all objects in a list */
+              $in := $down($many ? $merge($v) : $v);
+              $keep := $list or ($many and $free);
+              $values := $many ? [$v.$down($).value] : [$in.value];
+              $object := ($many and $not($keep) ? $x & '[0]' : $x) & '.' & $in.code;
+              $in.code = '{}' ? {'rows': $in.rows} : {'rows': $in.rows, 'name': $pair.name2, 'code': $keep ? '[' & $object & ']' : $object, 'value': $keep ? $values : $values[0]}
+            ) : {'rows': [$merge([$row, {'status': 'open', 'note': 'The structures inside are not linked'}])]}
+          )
+        : $b.structured and $not($list) ? {'rows': [$merge([$row, {'status': 'open', 'note': 'A single value here, a structure there'}])]}
+        : (
+            $keep := $list or ($many and $free);
+            $one := $simple($a, $b, $first, $many ? '$' : $x, $centsA, $centsB);
+            $code := $not($many) ? $one.code : $one.code = '$' ? ($keep ? $x : $x & '[0]') : ($keep ? $x : $x & '[0]') & '.(' & $one.code & ')';
+            $values := $many ? [$v.$simple($a, $b, $, '$', $centsA, $centsB).value] : [$one.value];
+            $done := {'rows': [$merge([$row, $sift($one, function($w, $k) { $not($k in ['code', 'value']) })])]};
+            $exists($one.code) ? $merge([$done, {'name': $pair.name2, 'code': $keep ? '[' & $code & ']' : $code, 'value': $keep ? $values : $values[0]}]) : $done
+          )
+    );
+    $quoted := [$fields[code].('  ' & $text(name) & ': ' & $join($split(code, '\n'), '\n  '))];
+    $filled := [$fields[code].name];
+    $missing := [$each($bs, function($b, $n) { $b.required and $not($n in $filled) ? {'to': $pathB & $n, 'status': 'missing', 'note': 'Required there'} })];
+    {'code': $count($quoted) = 0 ? '{}' : '{\n' & $join($quoted, ',\n') & '\n}', 'value': $merge([$fields[code].{name: value}]), 'rows': $append([$fields.rows], $missing)}
+  )};
+  $r := $level(from, to, $start, '', '');
+  {'mapping': $r.code, 'result': $r.value, 'rows': [$r.rows]}
+)

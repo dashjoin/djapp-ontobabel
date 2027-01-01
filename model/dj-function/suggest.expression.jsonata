@@ -7,5 +7,7 @@
   $query('postgres', 'suggest-class-links');
   $query('postgres', 'suggest-property-links');
   $query('postgres', 'suggest-group-properties');
+  /* and what a language model found, if it was asked */
+  $query('postgres', 'suggest-similar-properties');
   'Suggestions updated'
 )

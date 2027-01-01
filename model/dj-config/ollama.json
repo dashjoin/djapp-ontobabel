@@ -1,0 +1,10 @@
+{
+    "ID": "ollama",
+    "type": "map",
+    "category": "app",
+    "description": "Where Ollama runs and which embedding model compares the descriptions",
+    "map": {
+        "url": "http://localhost:11434",
+        "model": "nomic-embed-text"
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "ID": "suggest-similar-properties",
+    "type": "write",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql"
+}

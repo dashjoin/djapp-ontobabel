@@ -1,0 +1,15 @@
+{
+    "ID": "missing-embeddings",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "admin"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "model": {
+            "type": "string",
+            "sample": "nomic-embed-text"
+        }
+    }
+}

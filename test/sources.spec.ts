@@ -60,3 +60,11 @@ test('an ontology added in git without a namespace gets the main one of its file
   expect([r].flat()).toHaveLength(1);
   expect([r].flat()[0].source).toMatchObject({ id: 'zzmain', namespace: 'https://example.com/main#' });
 });
+
+test('technical twins of fields are left out', async ({ dj }) => {
+  await dj.login();
+  const text = { type: 'string' };
+  const doc = { openapi: '3.0.0', info: { title: 'Twins', version: '1' }, components: { schemas: { Thing: { type: 'object', properties: { title: text, _title: text, _alone: text } } } } };
+  const r = await call(dj, 'read-openapi', { doc, url: 'https://example.com/twins.json', sources: [] });
+  expect(r.property.map((p: any) => p.name)).toEqual(['title', '_alone']);
+});

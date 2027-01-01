@@ -1,0 +1,18 @@
+{
+    "ID": "Translate",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "title": "Translate"
+        },
+        "children": [
+            {
+                "widget": "markdown",
+                "markdown": "# Translate\nPaste a record of one system and see it in the words of another. The linked fields do the work, and what has no match is listed below. You can copy the mapping and use it in your own app.\n\nA link means the same *meaning*, not the same *format*. Dates are converted, but amounts in different units are left out rather than guessed. Your record is only used for the translation and not stored."
+            },
+            {
+                "widget": "translator"
+            }
+        ]
+    }
+}

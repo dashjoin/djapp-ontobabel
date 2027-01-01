@@ -1,0 +1,19 @@
+{
+    "ID": "translate-pairs",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "from": {
+            "type": "string",
+            "sample": "stripe:address"
+        },
+        "to": {
+            "type": "string",
+            "sample": "paypal-orders:address_portable"
+        }
+    }
+}

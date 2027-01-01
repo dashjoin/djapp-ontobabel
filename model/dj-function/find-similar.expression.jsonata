@@ -1,0 +1,18 @@
+(
+  /* Compares the descriptions of properties in linked classes by meaning, with a language model in Ollama, and suggests links.
+     Only new or changed descriptions are sent. Address and model are in model/dj-config/ollama.json */
+  $settings := $read('config', 'dj-config', 'ollama').map;
+  $new := [$query('postgres', 'missing-embeddings', {'model': $settings.model})];
+  $distinct($new.batch).(
+    $batch := $;
+    $rows := [$new[batch = $batch]];
+    /* this model wants to know what the texts are for */
+    $answer := $try(function() { $curl('POST', $settings.url & '/api/embed', {'model': $settings.model, 'input': [$rows.('clustering: ' & text)]}) }, function($e) { {'error': $e} });
+    $count($answer.embeddings) = $count($rows) ? true
+      : $error('Ollama at ' & $settings.url & ' cannot compare the descriptions. Start it and run "ollama pull ' & $settings.model & '". ' & $string($answer.error));
+    $query('postgres', 'write-embeddings', {'rows': $string([$map($rows, function($r, $i) { {'key': $r.key, 'vector': $answer.embeddings[$i]} })])})
+  );
+  $query('postgres', 'write-similar', {'model': $settings.model});
+  $call('suggest');
+  $count($new) & ' new descriptions read, ' & $count($query('postgres', 'property-links')[status = 'suggested' and $contains(reason, 'similar description (')]) & ' links suggested by their description'
+)
