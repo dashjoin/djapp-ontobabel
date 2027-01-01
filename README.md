@@ -14,6 +14,8 @@ The proof of concept covers 33 sources from 22 publishers, with more than 10,000
 
 **[Try it live](https://ontobabel.run.dashjoin.com)** (sign in with Google or register) · **[Run it yourself](docs/guide.md#setup)** · **[Contribute sources and links](docs/guide.md#sharing-sources-and-links)** · **[Guide](docs/guide.md)**
 
+> **Running your own** needs version 8.0 of the Dashjoin platform, which will be released soon. Want to deploy OntoBabel before that? [Contact us](https://dashjoin.com/#contact).
+
 ## 1. The problem
 
 The Tower of Babel failed when its builders stopped speaking the same language. Companies have the same problem, and their usual answer is another tower: one ontology that everyone must use. Siemens describes what happens then in the talk *Towards a Polyglot Domain Model Library*: a central library on the principle "if it's not in OWL/RDF, it doesn't exist". After about four years, few people outside a small circle created shared ontologies, and code rarely used them.
@@ -181,6 +183,13 @@ From the Siemens talk we took four lessons: models come in all shapes and sizes,
 Brick has deprecated its own classes for locations, such as Building and Floor, and refers to RealEstateCore instead. OntoBabel loads both and marks the deprecated ones.
 
 The files are downloaded when you load the data and are not part of this repository. OntoBabel is not affiliated with these publishers.
+
+## License
+
+- **Code and documentation:** [Apache License 2.0](LICENSE), copyright 2027 Andreas Eberhart
+- **Links in [model/links](model/links):** [CC0 1.0](LICENSES/CC0-1.0.txt), so anyone can use them for anything, without naming us
+
+The sources keep the licenses of their publishers, listed above. Contributions come under the same licenses.
 
 ## Credits
 

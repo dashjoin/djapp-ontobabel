@@ -30,7 +30,7 @@
     $header := $append($append(['#curie_map:'], $prefixes[$lookup($urls, $)].('#  ' & $ & ': ' & $lookup($urls, $) & '#')), [
       '#  semapv: https://w3id.org/semapv/vocab/',
       '#  skos: http://www.w3.org/2004/02/skos/core#',
-      '#license: https://w3id.org/sssom/license/unspecified',
+      '#license: https://creativecommons.org/publicdomain/zero/1.0/',
       '#mapping_set_id: https://github.com/dashjoin/djapp-ontobabel/blob/main/model/links/' & $file & '.sssom.tsv',
       $join(['subject_id', 'predicate_id', 'predicate_modifier', 'object_id', 'mapping_justification', 'author_label', 'subject_type', 'mapping_date', 'comment'], '\t')
     ]);

@@ -21,7 +21,7 @@ OntoBabel runs at <https://ontobabel.run.dashjoin.com>. Sign in with Google or r
 
 You need git, Docker with Docker Compose 2.24 or newer, and internet access. The app runs with Dashjoin's [docker-compose](https://github.com/dashjoin/docker-compose) setup, which is included as a git submodule and starts the platform and a PostgreSQL database.
 
-> **Platform version.** The app needs the new UI of platform version 8. Until its release, [dashjoin.env](../dashjoin.env) selects the development build 7.2.62-newui, which needs access to Dashjoin's image registry (`docker login ghcr.io`).
+> **Platform version.** OntoBabel needs version 8.0 of the Dashjoin platform, which will be released soon. Until then, [dashjoin.env](../dashjoin.env) selects the development build 7.2.62-newui, and downloading it needs access to Dashjoin's image registry (`docker login ghcr.io`). If you want to deploy before the release, [contact us](https://dashjoin.com/#contact).
 
 ### 1. Get the docker-compose setup
 
@@ -190,7 +190,7 @@ After pulling, click **Restore**. **Save** asks for it if entries were deleted i
 
 ### The link tables
 
-They use [SSSOM](https://mapping-commons.github.io/sssom/), an open format for mappings. The columns are separated by tabs:
+They use [SSSOM](https://mapping-commons.github.io/sssom/), an open format for mappings. They are free to use under [CC0](../LICENSES/CC0-1.0.txt), which is noted at the top of each file. The columns are separated by tabs:
 
 | Column | Value |
 |---|---|
@@ -321,6 +321,7 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 | `assets` | logo, theme and login page |
 | `check` | checks for pull requests |
 | `docs` | this guide and images |
+| `LICENSES` | the license of the links; the one of the code is in `LICENSE` |
 | `model` | the app: database, functions, queries, pages, menu, and the files for sources and links |
 | `test` | app tests |
 | `upload` | table script |
