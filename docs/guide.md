@@ -16,6 +16,8 @@ How to set up, use and extend OntoBabel. What it is for and how well it works is
 
 ## Setup
 
+OntoBabel runs at <https://ontobabel.run.dashjoin.com>. Sign in with a Google account to look around; [adding sources and reviewing links](#who-can-do-what) needs the role `admin`. To run your own, follow these steps.
+
 You need git, Docker with Docker Compose 2.24 or newer, and internet access. The app runs with Dashjoin's [docker-compose](https://github.com/dashjoin/docker-compose) setup, which is included as a git submodule and starts the platform and a PostgreSQL database.
 
 > **Platform version.** The app needs the new UI of platform version 8. Until its release, [dashjoin.env](../dashjoin.env) selects the development build 7.2.62-newui, which needs access to Dashjoin's image registry (`docker login ghcr.io`).
