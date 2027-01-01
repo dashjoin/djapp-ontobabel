@@ -1,18 +1,18 @@
 import { expect, test } from '@dashjoin/test';
 import { failedCalls, testConcept } from './helpers';
 
-test('the map shows Address for every source', async ({ dj, page }) => {
+test('the map shows every concept for every source', async ({ dj, page }) => {
   const failed = failedCalls(page);
   await dj.login();
   await dj.goPage('Map');
   const map = dj.widget('The map: concepts and where they occur');
-  await expect(map.locator('tbody tr', { hasText: 'Address' })).toBeVisible();
+  const line = (concept: string) => map.locator('tbody tr').filter({ has: page.locator('td[data-column="concept"]').getByText(concept, { exact: true }) });
 
   const rows = await dj.query('postgres', 'map');
-  expect(rows.length).toBeGreaterThan(0);
-  for (const r of rows.filter((r) => r.concept === 'Address')) {
+  expect([...new Set(rows.map((r) => r.concept))]).toEqual(expect.arrayContaining(['Address', 'Refund', 'Dispute', 'Payout']));
+  for (const r of rows) {
     const text = r.confirmed > 0 ? `✓ ${r.confirmed} confirmed` : r.suggested > 0 ? `? ${r.suggested} suggested` : 'no match';
-    await expect(map.locator('tbody tr', { hasText: 'Address' }).locator(`td[data-column="${r.source}"]`)).toHaveText(text);
+    await expect(line(r.concept).locator(`td[data-column="${r.source}"]`), `${r.concept} in ${r.source}`).toHaveText(text);
   }
   await expect(page.locator('[role="alert"]')).toHaveCount(0);
   expect(failed).toEqual([]);
@@ -85,7 +85,7 @@ test('every menu entry opens a page without errors', async ({ dj, page }) => {
   await dj.login();
   const entries = await dj.expression("($m := $read('config', 'widget', 'dj-sidenav').layout.expression ~> $eval; [$m.href, $m.children.href])");
   expect(entries).toContain('/page/Map');
-  expect(entries).toContain('/resource/postgres/concept/address');
+  for (const c of ['address', 'refund', 'dispute', 'payout']) expect(entries).toContain(`/resource/postgres/concept/${c}`);
   for (const href of entries) {
     await page.goto(new URL(href, process.env.DJ_URL).toString());
     await expect(page.locator('section[data-widget="table"] tbody tr').first(), href).toBeVisible();

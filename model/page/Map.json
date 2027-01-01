@@ -20,7 +20,7 @@
             },
             {
                 "widget": "markdown",
-                "markdown": "**✓** was confirmed by a person, **?** is a suggestion that nobody has confirmed yet. *No match* and **-** mean that nothing was found in the loaded sources. [Open Address](/resource/postgres/concept/address) to review the matches."
+                "markdown": "**✓** was confirmed by a person, **?** is a suggestion that nobody has confirmed yet. *No match* and **-** mean that nothing was found in the loaded sources, not that it doesn't exist: PayPal's separate APIs for disputes and payouts are not loaded. [Open Address](/resource/postgres/concept/address) to review the matches."
             },
             {
                 "widget": "table",

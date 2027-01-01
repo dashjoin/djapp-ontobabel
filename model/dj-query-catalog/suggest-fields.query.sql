@@ -4,25 +4,37 @@ WITH syn AS (
   SELECT f.id, f.structure, f.description, regexp_replace(lower(f.path), '[^a-z0-9]', '', 'g') AS norm
   FROM field f JOIN structure s ON s.id = f.structure JOIN source o ON o.id = f.source
   WHERE f.path NOT LIKE '%.%' AND f.seen_at >= o.loaded_at
+), named AS (
+  -- structures called like the concept: 2 = exactly ("refund"), 1 = a kind of it, by the last word ("fee_refund", "issuing.dispute")
+  SELECT c.id AS concept, s.id AS structure, max(CASE WHEN regexp_replace(lower(s.name), '[^a-z0-9]', '', 'g') = trim(w) THEN 2 ELSE 1 END) AS name
+  FROM concept c, unnest(string_to_array(c.synonyms, ',')) w, structure s
+  WHERE regexp_replace(lower(s.name), '[^a-z0-9]', '', 'g') = trim(w)
+    OR lower(regexp_replace(s.name, '([a-z0-9])([A-Z])', '\1_\2', 'g')) ~ ('[^a-z0-9]' || trim(w) || '$')
+  GROUP BY 1, 2
 ), hit AS (
   -- a field matches by its name, or else because the first words of its description name the meaning
   SELECT f.id AS field, f.structure, syn.relation, syn.concept, min(CASE WHEN f.norm = syn.word THEN 1 ELSE 2 END) AS how
   FROM f JOIN syn ON f.norm = syn.word
-    OR (length(syn.word) > 3 AND left(lower(f.description), 90) ~ ('\m' || syn.word || '\M') AND f.norm NOT IN (SELECT word FROM syn))
+    OR (length(syn.word) > 3 AND left(lower(f.description), 90) ~ ('\m' || syn.word || '\M')
+      AND NOT EXISTS (SELECT 1 FROM syn o WHERE o.concept = syn.concept AND o.word = f.norm))
   GROUP BY 1, 2, 3, 4
 ), best AS (
-  -- one relation per field. A name match wins, and a description only counts for a meaning no other field of the structure has by name
-  SELECT DISTINCT ON (field) * FROM hit h
+  -- one relation per concept and field. A name match wins, and a description only counts for a meaning no other field of the structure has by name
+  SELECT DISTINCT ON (concept, field) * FROM hit h
   WHERE how = 1 OR NOT EXISTS (SELECT 1 FROM hit n WHERE n.structure = h.structure AND n.relation = h.relation AND n.how = 1)
-  ORDER BY field, how, relation
+  ORDER BY concept, field, how, relation
 ), cand AS (
-  SELECT b.concept, b.structure, count(DISTINCT b.relation) AS covered, count(DISTINCT b.relation) FILTER (WHERE how = 1) AS by_name,
+  SELECT b.concept, b.structure, c.type, coalesce(n.name, 0) AS name, count(DISTINCT b.relation) AS covered, count(DISTINCT b.relation) FILTER (WHERE how = 1) AS by_name,
     (SELECT count(*) FROM concept_relation r WHERE r.concept = b.concept) AS total,
     (SELECT count(*) FROM f WHERE f.structure = b.structure) AS fields
-  FROM best b GROUP BY 1, 2
+  FROM best b JOIN concept c ON c.id = b.concept LEFT JOIN named n ON n.concept = b.concept AND n.structure = b.structure
+  GROUP BY b.concept, b.structure, c.type, n.name
 ), scored AS (
-  -- F-measure of "how much of the concept is covered" and "how much of the structure is about the concept"
-  SELECT c.*, round(200.0 * covered / (total + greatest(fields, covered)))::int AS score FROM cand c WHERE by_name >= 3
+  -- a value such as an address is recognised by its fields: F-measure of "how much of the concept is covered" and "how much of the structure is about it".
+  -- an entity such as a refund has fields that many others have too (amount, status), so its name has to fit as well
+  SELECT c.*, CASE WHEN type = 'value' THEN round(200.0 * covered / (total + greatest(fields, covered)))::int
+    ELSE round(25.0 * name + 50.0 * covered / total)::int END AS score
+  FROM cand c WHERE CASE WHEN type = 'value' THEN by_name >= 3 ELSE name > 0 AND by_name >= 2 END
 )
 SELECT b.relation || '|' || b.field AS id, b.relation || '' AS relation, b.field || '' AS field, 'close' AS match, 'suggested' AS status, 'rule' AS origin,
   CASE WHEN b.how = 1 THEN 100 ELSE 60 END AS score, CASE WHEN b.how = 1 THEN 'name' ELSE 'description' END AS reason

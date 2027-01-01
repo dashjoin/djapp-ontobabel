@@ -333,7 +333,8 @@ Each stage ends with a clean `$djLint()` and app tests.
 - Removed records are recognised by `seen_at` being older than the source's `loaded_at`, instead of `removed_at`.
 - Only the tables and columns that stage 0 needs exist. `endpoint`, `change`, `watch` and `submission` are missing.
 - References are defined in Dashjoin, not as database foreign keys, because the load order of the tables is not fixed.
-- Matching uses rules only, no declared links. It has only been tried on Address.
+- Matching uses rules only, no declared links. It covers Address, Refund, Dispute and Payout.
+- Values such as Address are recognised by their fields. Entities such as Refund also need a fitting name, because many structures have an amount and a status.
 - Loaders always update; they don't skip unchanged files yet.
 - There is no `curator` role yet: only `admin` can review.
 

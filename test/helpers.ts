@@ -26,7 +26,7 @@ export async function testConcept(dj: Dashjoin) {
   const structureMatch = (s: string) => `${key}|${s}`;
   const fieldMatch = (s: string, m: string) => `${key}:${m}|${s}:${key}_${m}`;
 
-  await dj.create(db, 'concept', key, { ...concept, type: 'entity', description: 'Test data', sort: 999 });
+  await dj.create(db, 'concept', key, { ...concept, type: 'value', description: 'Test data', sort: 999 });
   for (const [i, m] of meanings.entries()) {
     await dj.create(db, 'concept_relation', `${key}:${m}`, { id: `${key}:${m}`, concept: key, name: m, target: 'Text', synonyms: key + m, sort: i + 1 });
   }
