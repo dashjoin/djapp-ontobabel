@@ -14,6 +14,11 @@
       "id": "schemaorg",
       "name": "schema.org",
       "website": "https://schema.org"
+    },
+    {
+      "id": "w3c",
+      "name": "W3C",
+      "website": "https://www.w3.org"
     }
   ],
   "sources": [
@@ -87,7 +92,18 @@
       "format": "rdf",
       "standing": "standard",
       "url": "https://schema.org/version/latest/schemaorg-current-https.jsonld",
-      "license": "see https://schema.org/docs/terms.html"
+      "license": "see https://schema.org/docs/terms.html",
+      "prefix": "schema"
+    },
+    {
+      "id": "vcard",
+      "publisher": "w3c",
+      "title": "W3C vCard",
+      "format": "rdf",
+      "url": "https://www.w3.org/2006/vcard/ns.jsonld",
+      "license": "see https://www.w3.org/copyright/",
+      "standing": "standard",
+      "prefix": "vcard"
     }
   ]
 }

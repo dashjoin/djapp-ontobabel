@@ -286,7 +286,7 @@ One loader per format, all writing the same records. Adding a format means addin
 | Function | Does | Stage |
 |---|---|---|
 | `load-openapi` | OpenAPI and JSON Schema | 0 |
-| `load-rdf` | OWL, RDFS and SHACL as JSON-LD | 0 |
+| `load-rdf` | OWL and RDFS as JSON-LD (SHACL is not read yet) | 0 |
 | `suggest-matches` | Runs declared links and rules; leaves reviewed matches alone | 0 |
 | `export-schema` | A concept as JSON Schema with `x-jsonld-*` annotations | 1 |
 | `load-database` | Tables, columns and keys from Dashjoin's own metadata | 2 |
@@ -338,6 +338,7 @@ Each stage ends with a clean `$djLint()` and app tests.
 - Values such as Address are recognised by their fields. Entities such as Refund also need a fitting name, because many structures have an amount and a status.
 - **Suggested concepts** were moved forward from stage 2 in a first version. The rule compares only structure names across publishers and shows shared field names as a hint. It finds Address, Refund, Dispute and Payout without being told, and 9 of the 10 concepts planned for stage 1 (not Money). It also suggests words with two meanings, such as "review". Naming and merging suggestions, and editing a concept, are still missing.
 - **Decisions are saved to a file** in the repository and restored on a new setup. The database remains the working copy; saving is a manual step.
+- **W3C vCard** was added as a second ontology. The loader reads OWL restrictions as well as domains; properties that name no class are skipped.
 - Loaders always update; they don't skip unchanged files yet.
 - There is no `curator` role yet: only `admin` can review.
 

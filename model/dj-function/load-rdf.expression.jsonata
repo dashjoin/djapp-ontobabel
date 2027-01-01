@@ -1,5 +1,6 @@
 (
-  /* RDFS / OWL vocabulary in JSON-LD -> the same tables. A property gets one field per class it belongs to */
+  /* RDFS / OWL vocabulary in JSON-LD -> the same tables. A property gets one field per class it belongs to.
+     A property that names no class is not loaded, because nothing says where it belongs */
   $config := $openJson('file:upload/sources.json');
   $seen := $now();
   $text := function($v) { $type($v) = 'object' ? $v.`@value` : $type($v) = 'array' ? $text($v[0]) : $v };
@@ -7,24 +8,64 @@
   $all := $config.sources[format = 'rdf'].(
     $s := $;
     $doc := $openJson(url);
-    $iri := function($id) { $replace($id, /^schema:/, 'https://schema.org/') };
-    $own := $doc.`@graph`[$contains(`@id`, /^schema:/)];
-    $classes := $own['rdfs:Class' in `@type`];
+    $context := $doc.`@context`;
+    /* the namespace of the source: only its own terms are loaded */
+    $own := prefix & ':';
+    $iri := function($id) { $lookup($context, $s.prefix) & $substringAfter($id, $own) };
+    /* JSON-LD may shorten names, e.g. subClassOf for rdfs:subClassOf: bring all nodes to the long form, and lists to plain arrays */
+    $long := function($k) {(
+      $t := $lookup($context, $k);
+      $type($t) = 'string' ? $t : $type($t) = 'object' and $exists($t.`@id`) ? $t.`@id` : $k
+    )};
+    $norm := function($v) {
+      $type($v) = 'array' ? [$v.$norm($)] :
+      $type($v) != 'object' ? $v :
+      $exists($v.`@list`) ? [$v.`@list`.$norm($)] : $merge($each($v, function($x, $k) { {$long($k): $norm($x)} }))
+    };
+    $nodes := $doc.`@graph`[$contains(`@id`, $own)].$norm($);
+    $ref := function($v) { $type($v) = 'string' ? $v : $v.`@id` };
+    $refs := function($v) { [$v.$ref($)] };
+    /* a class, or all classes of a union */
+    $members := function($v) { [$v.($type($) = 'object' and $exists(`owl:unionOf`) ? $refs(`owl:unionOf`) : $ref($))] };
+    /* OWL describes the properties of a class with restrictions, nested in unions and intersections */
+    $restrictions := function($v) {
+      $v[$type($) = 'object'].(
+        $exists(`owl:onProperty`)
+          ? {'property': $ref(`owl:onProperty`), 'ranges': $refs([`owl:someValuesFrom`, `owl:allValuesFrom`, `owl:onClass`, `owl:onDataRange`])}
+          : $restrictions([`owl:unionOf`, `owl:intersectionOf`])
+      )
+    };
+    $classes := $nodes[$count(`@type`[$ in ['rdfs:Class', 'owl:Class']]) > 0];
     $ids := $classes{`@id`: true};
-    $fields := $own['rdf:Property' in `@type`].(
-      $p := $;
-      $ranges := [`schema:rangeIncludes`.`@id`];
-      `schema:domainIncludes`.`@id`[$lookup($ids, $)].{
-        'id': $s.id & ':' & $local($) & ':' & $local($p.`@id`), 'structure': $s.id & ':' & $local($),
+    $properties := $nodes[$count(`@type`[$ in ['rdf:Property', 'owl:ObjectProperty', 'owl:DatatypeProperty']]) > 0];
+    $property := $properties{`@id`: $};
+    $uses := [
+      $properties.(
+        $p := `@id`;
+        $ranges := [$members(`schema:rangeIncludes`), $members(`rdfs:range`)];
+        $append($members(`schema:domainIncludes`), $members(`rdfs:domain`))[$lookup($ids, $)].{'class': $, 'property': $p, 'ranges': $ranges}
+      ),
+      $classes.(
+        $c := `@id`;
+        $restrictions([`rdfs:subClassOf`, `owl:equivalentClass`])[$lookup($property, property)].{'class': $c, 'property': property, 'ranges': ranges}
+      )
+    ];
+    /* a class can have several statements about the same property */
+    $fields := $each($uses{class & ' ' & property: $}, function($u) {(
+      $p := $lookup($property, $u[0].property);
+      $class := $s.id & ':' & $local($u[0].class);
+      $ranges := $distinct([$u.ranges, $members($p.`rdfs:range`)]);
+      {
+        'id': $class & ':' & $local($p.`@id`), 'structure': $class,
         'path': $local($p.`@id`), 'iri': $iri($p.`@id`), 'type': $join($ranges.$local($), '|'),
         'description': $text($p.`rdfs:comment`), 'targets': $ranges[$lookup($ids, $)]}
-    );
+    )});
     $counts := $fields{structure: $count($)};
     {
-      'source': $merge([$s, {'loaded_at': $seen}]),
+      'source': $merge([$sift($s, function($v, $k) { $k != 'prefix' }), {'loaded_at': $seen}]),
       'structure': $classes.($i := $s.id & ':' & $local(`@id`); {'id': $i, 'source': $s.id, 'name': $local(`@id`), 'kind': 'class', 'iri': $iri(`@id`),
         'description': $text(`rdfs:comment`), 'field_count': ($c := $lookup($counts, $i); $c ? $c : 0), 'seen_at': $seen}),
-      'structure_link': $classes.($i := $s.id & ':' & $local(`@id`); `rdfs:subClassOf`.`@id`[$lookup($ids, $)].{'id': $i & '>' & $local($), 'structure': $i, 'target': $s.id & ':' & $local($), 'kind': 'subclass', 'seen_at': $seen}),
+      'structure_link': $classes.($i := $s.id & ':' & $local(`@id`); $refs(`rdfs:subClassOf`)[$lookup($ids, $)].{'id': $i & '>' & $local($), 'structure': $i, 'target': $s.id & ':' & $local($), 'kind': 'subclass', 'seen_at': $seen}),
       'field': $fields.{'id': id, 'source': $s.id, 'structure': structure, 'path': path, 'iri': iri, 'type': type, 'description': description, 'seen_at': $seen},
       'field_target': $fields.($f := id; targets.{'id': $f & '>' & $local($), 'field': $f, 'target': $s.id & ':' & $local($), 'seen_at': $seen})
     }

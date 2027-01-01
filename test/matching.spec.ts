@@ -51,3 +51,19 @@ test('an entity needs a fitting name, a value does not', async ({ dj }) => {
   await dj.expression("$call('suggest-matches')");
   expect(Object.keys(await matches(dj, 'structure_match', t.key)).sort()).toEqual([t.structureMatch(one), t.structureMatch(two)].sort());
 });
+
+test('an address described with OWL restrictions is found too', async ({ dj }) => {
+  await dj.login();
+  const address = 'vcard:Address';
+  const match = (await matches(dj, 'structure_match', `address|${address}`))[`address|${address}`];
+  expect(match.score).toBeGreaterThanOrEqual(80);
+  const fields = await matches(dj, 'field_match', `|${address}:`);
+  const found = Object.fromEntries(Object.values(fields).map((f: any) => [f.relation, f.field]));
+  expect(found).toMatchObject({
+    'address:street': `${address}:street-address`,
+    'address:city': `${address}:locality`,
+    'address:region': `${address}:region`,
+    'address:postcode': `${address}:postal-code`,
+    'address:country': `${address}:country-name`,
+  });
+});

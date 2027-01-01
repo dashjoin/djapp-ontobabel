@@ -29,7 +29,7 @@ test('a reload refreshes the sources and keeps every decision', async ({ dj }) =
   expect(open[t.structureMatch(two)].status).toBe('suggested');
 
   const after = await sources();
-  for (const id of ['stripe', 'paypal-orders', 'paypal-payments', 'paypal-invoicing', 'paypal-products', 'paypal-disputes', 'paypal-payouts', 'schemaorg']) {
+  for (const id of ['stripe', 'paypal-orders', 'paypal-payments', 'paypal-invoicing', 'paypal-products', 'paypal-disputes', 'paypal-payouts', 'schemaorg', 'vcard']) {
     expect(new Date(after[id]).getTime(), `${id} was loaded again`).toBeGreaterThan(new Date(before.sources[id]).getTime());
   }
   for (const [source, id] of [['stripe', 'stripe:address'], ['paypal-orders', 'paypal-orders:address_portable'], ['schemaorg', 'schemaorg:PostalAddress']]) {

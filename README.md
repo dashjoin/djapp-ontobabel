@@ -8,7 +8,7 @@ Every system already has an ontology: an API, a database schema and an OWL file 
 
 OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.
 
-**Status:** proof of concept with 4 concepts (Address, Refund, Dispute, Payout) across 8 sources. The idea, the plan and the open questions are in the [design](docs/ontobabel-design.md).
+**Status:** proof of concept with 6 concepts (Address, Refund, Dispute, Payout, Person, Customer) across 9 sources. The idea, the plan and the open questions are in the [design](docs/ontobabel-design.md).
 
 ## What it shows
 
@@ -32,6 +32,7 @@ The app suggests matches, and a person confirms them, because names mislead: a S
 | [Stripe API](https://github.com/stripe/openapi) | OpenAPI | MIT |
 | [PayPal APIs](https://github.com/paypal/paypal-rest-api-specifications): Orders, Payments, Invoicing, Catalog Products, Disputes, Payouts | OpenAPI | Apache-2.0 |
 | [schema.org](https://schema.org/docs/developers.html) | RDF (JSON-LD) | see the [schema.org terms](https://schema.org/docs/terms.html) |
+| [W3C vCard](https://www.w3.org/TR/vcard-rdf/) | RDF (JSON-LD) | see [W3C copyright](https://www.w3.org/copyright/) |
 
 The files are downloaded when you load the data and are not part of this repository. OntoBabel is not affiliated with these publishers.
 
@@ -135,7 +136,14 @@ The first four concepts and their search words are written by hand in [upload/in
 
 ## Adding a source
 
-Add an entry to [upload/sources.json](upload/sources.json) with the format `openapi` or `rdf` (JSON-LD only) and repeat step 4. No tables or pages need to change.
+Add an entry to [upload/sources.json](upload/sources.json) and repeat step 4. No tables or pages need to change.
+
+| `format` | What it reads |
+|---|---|
+| `openapi` | OpenAPI 3 as JSON |
+| `rdf` | RDFS and OWL ontologies as JSON-LD. Also set `prefix` to the ontology's own prefix in that file, e.g. `vcard` |
+
+An ontology needs to say which class a property belongs to, with a domain, schema.org's `domainIncludes` or an OWL restriction. Properties without a class are not loaded. In vCard that applies to most of them, such as `hasEmail`; its Address is complete.
 
 ## Tests
 
