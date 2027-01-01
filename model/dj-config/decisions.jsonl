@@ -1,12 +1,24 @@
+{"table":"publisher","id":"adyen","name":"Adyen","website":"https://adyen.com"}
 {"table":"publisher","id":"bot","name":"W3C Linked Building Data","website":"https://w3id.org/bot"}
 {"table":"publisher","id":"brickschema-org","name":"Brick","website":"https://brickschema.org"}
+{"table":"publisher","id":"gs1-org","name":"GS1","website":"https://ref.gs1.org"}
 {"table":"publisher","id":"paypal","name":"PayPal","website":"https://paypal.com"}
 {"table":"publisher","id":"rec","name":"RealEstateCore","website":"https://w3id.org/rec"}
 {"table":"publisher","id":"schema-org","name":"schema.org","website":"https://schema.org"}
+{"table":"publisher","id":"semiceu","name":"EU SEMIC","website":"https://semiceu.github.io"}
+{"table":"publisher","id":"square","name":"Square","website":"https://squareup.com"}
 {"table":"publisher","id":"stripe","name":"Stripe","website":"https://stripe.com"}
 {"table":"publisher","id":"w3-org","name":"W3C","website":"https://www.w3.org"}
+{"table":"source","id":"adyen-checkout","publisher":"adyen","title":"Adyen Checkout API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/CheckoutService-v72.json","license":"MIT"}
+{"table":"source","id":"adyen-disputes","publisher":"adyen","title":"Adyen Disputes API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/DisputeService-v30.json","license":"MIT"}
+{"table":"source","id":"adyen-legal-entity-management","publisher":"adyen","title":"Adyen Legal Entity Management API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/LegalEntityService-v4.json","license":"MIT"}
+{"table":"source","id":"adyen-transfers","publisher":"adyen","title":"Adyen Transfers API","url":"https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/TransferService-v4.json","license":"MIT"}
 {"table":"source","id":"bot","publisher":"bot","title":"BOT","url":"https://w3c-lbd-cg.github.io/bot/bot.jsonld","namespace":"https://w3id.org/bot#","license":"https://creativecommons.org/licenses/by/1.0/"}
 {"table":"source","id":"brick","publisher":"brickschema-org","title":"Brick","url":"https://brickschema.org/schema/Brick.jsonld","namespace":"https://brickschema.org/schema/Brick#","license":"https://github.com/BrickSchema/brick/blob/master/LICENSE"}
+{"table":"source","id":"core-business-vocabulary","publisher":"semiceu","title":"Core Business Vocabulary","url":"https://raw.githubusercontent.com/SEMICeu/Core-Business-Vocabulary/master/releases/2.3.0/shacl/core-business-ap-SHACL.jsonld","license":"CC-BY-4.0"}
+{"table":"source","id":"core-location-vocabulary","publisher":"semiceu","title":"Core Location Vocabulary","url":"https://raw.githubusercontent.com/SEMICeu/Core-Location-Vocabulary/master/releases/2.1.1/shacl/core-location-ap-SHACL.jsonld","license":"CC-BY-4.0"}
+{"table":"source","id":"core-person-vocabulary","publisher":"semiceu","title":"Core Person Vocabulary","url":"https://raw.githubusercontent.com/SEMICeu/Core-Person-Vocabulary/master/releases/2.1.2/shacl/core-person-ap-SHACL.jsonld","license":"CC-BY-4.0"}
+{"table":"source","id":"gs1","publisher":"gs1-org","title":"GS1 Vocabulary","url":"https://ref.gs1.org/voc/data/gs1Voc.jsonld","namespace":"https://ref.gs1.org/voc/"}
 {"table":"source","id":"paypal-catalog-products","publisher":"paypal","title":"PayPal Catalog Products","url":"https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json"}
 {"table":"source","id":"paypal-disputes","publisher":"paypal","title":"PayPal Disputes","url":"https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json"}
 {"table":"source","id":"paypal-invoices","publisher":"paypal","title":"PayPal Invoices","url":"https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json"}
@@ -15,5 +27,6 @@
 {"table":"source","id":"paypal-payouts","publisher":"paypal","title":"PayPal Payouts","url":"https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payouts_batch_v1.json"}
 {"table":"source","id":"rec","publisher":"rec","title":"RealEstateCore","url":"https://brickschema.org/schema/Brick.jsonld","namespace":"https://w3id.org/rec#"}
 {"table":"source","id":"schema-org","publisher":"schema-org","title":"schema.org","url":"https://schema.org/version/latest/schemaorg-current-https.jsonld","namespace":"https://schema.org/"}
+{"table":"source","id":"square","publisher":"square","title":"Square API","url":"https://raw.githubusercontent.com/square/connect-api-specification/master/api.json","license":"Apache 2.0"}
 {"table":"source","id":"stripe","publisher":"stripe","title":"Stripe API","url":"https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json"}
 {"table":"source","id":"vcard","publisher":"w3-org","title":"W3C vCard","url":"https://www.w3.org/2006/vcard/ns.jsonld","namespace":"http://www.w3.org/2006/vcard/ns#"}

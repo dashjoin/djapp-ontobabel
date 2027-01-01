@@ -1,7 +1,11 @@
 (
   /* Looks for links between classes, then between the properties of linked classes. Decisions stay as they are */
   $query('postgres', 'clear-suggestions');
+  /* what the files state themselves comes first */
+  $query('postgres', 'declare-class-links');
+  $query('postgres', 'declare-property-links');
   $query('postgres', 'suggest-class-links');
   $query('postgres', 'suggest-property-links');
+  $query('postgres', 'suggest-group-properties');
   'Suggestions updated'
 )

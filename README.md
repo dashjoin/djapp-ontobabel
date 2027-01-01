@@ -8,7 +8,7 @@ Every system already has an ontology: an API and an OWL file each describe what 
 
 OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.
 
-**Status:** proof of concept with 12 sources about payments, people and buildings. The idea and the open questions are in the [design](docs/ontobabel-design.md).
+**Status:** proof of concept with 21 sources about payments, people and buildings. The idea and the open questions are in the [design](docs/ontobabel-design.md).
 
 ## What it shows
 
@@ -38,8 +38,12 @@ Everything else comes from the published files.
 |---|---|---|
 | [Stripe API](https://github.com/stripe/openapi) | OpenAPI | MIT |
 | [PayPal APIs](https://github.com/paypal/paypal-rest-api-specifications): Orders, Payments, Invoicing, Catalog Products, Disputes, Payouts | OpenAPI | Apache-2.0 |
+| [Adyen APIs](https://github.com/Adyen/adyen-openapi): Checkout, Legal Entity Management, Disputes, Transfers | OpenAPI | MIT |
+| [Square API](https://github.com/square/connect-api-specification) | OpenAPI | Apache-2.0 |
 | [schema.org](https://schema.org/docs/developers.html) | RDF (JSON-LD) | see the [schema.org terms](https://schema.org/docs/terms.html) |
+| [GS1 Web Vocabulary](https://ref.gs1.org/voc/) | RDF (JSON-LD) | see [GS1](https://ref.gs1.org/voc/) |
 | [W3C vCard](https://www.w3.org/TR/vcard-rdf/) | RDF (JSON-LD) | see [W3C copyright](https://www.w3.org/copyright/) |
+| EU Core Vocabularies: [Person](https://github.com/SEMICeu/Core-Person-Vocabulary), [Business](https://github.com/SEMICeu/Core-Business-Vocabulary), [Location](https://github.com/SEMICeu/Core-Location-Vocabulary), © European Union | SHACL (JSON-LD) | CC BY 4.0 |
 | [BOT](https://w3c-lbd-cg.github.io/bot/), the Building Topology Ontology | RDF (JSON-LD) | CC BY 1.0 |
 | [Brick](https://brickschema.org) | RDF (JSON-LD) | BSD-3-Clause |
 | [RealEstateCore](https://www.realestatecore.io), read from the Brick file | RDF (JSON-LD) | BSD-3-Clause |
@@ -105,6 +109,8 @@ Open **Sources**, enter the web address of the file and click **Add** (role `adm
 |---|---|
 | OpenAPI, JSON Schema | Named schemas and their properties, as JSON or YAML. Nested objects become dotted names |
 | RDFS, OWL, SHACL | Classes and properties, as JSON-LD. A file with several ontologies becomes several sources |
+| W3C Thing Descriptions and Thing Models | The thing as a class, with its properties, actions and events |
+| SHACL application profiles | The classes a profile describes and their properties, as JSON-LD, e.g. the EU Core Vocabularies |
 
 An ontology needs to say which class a property belongs to, with a domain, schema.org's `domainIncludes`, an OWL restriction or a SHACL property shape. Properties without a class are not loaded. In vCard that applies to most of them, such as `hasEmail`; its Address is complete.
 
@@ -115,7 +121,7 @@ Open **Review** or a class page, select rows and click a button (role `admin`).
 | Button | Meaning |
 |---|---|
 | **Approve** | They mean the same. For classes, this also approves their properties with the same name; the others stay open for review |
-| **Reject** | They don't. The next best partner is suggested, if there is one |
+| **Reject** | They don't. Also works for declared links. The next best partner is suggested, if there is one |
 | **Take back** | Undoes either one. For classes, links between their properties are open again, too |
 
 "Same as" passes along: if A is the same as B and B the same as C, all three are one group. So one wrong link can join two groups. The column **effect** warns if an approval would join two groups that have approved links already.
@@ -136,12 +142,26 @@ After pulling a newer file, click **Restore**. The file contains the user names 
 
 ## How links are found
 
-1. **Names:** two classes of different publishers match if their names are equal, ignoring spelling and endings such as `_details`. If one name is only part of the other (`address`, `PostalAddress`), at least two properties have to match as well. A description can also give the other name: RealEstateCore calls a level "a.k.a. storey".
+**Declared links** come first. If a file says itself that two terms are the same, the app takes that over. Such links need no approval, but you can reject them:
+
+| File | Statement |
+|---|---|
+| Ontology | `owl:sameAs`, `owl:equivalentClass`, `owl:equivalentProperty`, `skos:exactMatch` |
+| OpenAPI, JSON Schema | `x-jsonld-type` names the class, `x-jsonld-context` the properties ([draft](https://datatracker.ietf.org/doc/draft-polli-restapi-ld-keywords/)). The context has to be in the file, not behind a URL |
+| Thing Description | `@type` of the thing and of its properties, actions and events |
+| Any two | Both describe a term with the same IRI |
+
+If the other ontology isn't loaded yet, the link appears as soon as it is. Weaker statements such as `skos:closeMatch`, `rdfs:subClassOf` or Brick's "replaced by" are not used. A thing is strictly speaking an *example* of its `@type`, not the same as it.
+
+**Suggested links** are found by rules:
+
+1. **Names:** two classes of different publishers match if their names are equal, ignoring spelling and endings such as `_details`. If one name is only part of the other (`address`, `PostalAddress`), at least two properties have to match as well. Long variants such as `three_d_secure_…_shipping_address` are left out if the plain `address` of the same API fits as well. A description can also give the other name: RealEstateCore calls a level "a.k.a. storey".
 2. **One link per class:** each class is linked only to its best partner, preferring classes that many sources share. So hubs emerge, and a group of ten classes needs nine links to review instead of 45.
-3. **Properties** of linked classes match by name, or because the description of one is about the other: PayPal's `admin_area_2` is "a city, town, or village".
+3. **Properties** of linked classes match by name, or because the description of one is about the other: PayPal's `admin_area_2` is "a city, town, or village", and Square's `locality` "the city or town".
+   Properties that the hub doesn't have are compared with the rest of the group.
 4. **Approved names are learned:** after you link `state` and `region` once, the pair is recognised elsewhere.
 
-The rules are in `suggest-class-links.query.sql` and `suggest-property-links.query.sql` in `model/dj-query-catalog`. They contain no vocabulary of the domain, only lists of technical words to ignore.
+The rules are in `suggest-class-links`, `suggest-property-links` and `suggest-group-properties` (`.query.sql`) in `model/dj-query-catalog`. They contain no vocabulary of the domain, only lists of technical words to ignore.
 
 ## Tests
 

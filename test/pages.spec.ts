@@ -11,7 +11,7 @@ test('the start page leads from a group to the class and to its other names', as
   await expect(row).toContainText('PostalAddress');
   await row.getByRole('link').first().click();
   const names = dj.widget('Properties').locator('tbody tr', { hasText: 'admin_area_2' }).first();
-  await expect(names).toContainText('addressLocality (schema.org');
+  await expect(names).toContainText(/addressLocality \([^)]*schema\.org/);
   for (const title of ['Same as', 'Class links', 'Property links']) await expect(dj.widget(title).locator('tbody tr').first()).toBeVisible();
   await expect(page.locator('[role="alert"]')).toHaveCount(0);
   expect(failed).toEqual([]);

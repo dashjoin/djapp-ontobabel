@@ -1,9 +1,9 @@
 -- the properties of a class, inherited ones included, each with the properties of the other classes in its group that mean the same
 WITH RECURSIVE member AS MATERIALIZED (
-  SELECT g.id FROM class_groups('{suggested,approved}') g JOIN class_groups('{suggested,approved}') me ON me.hub = g.hub WHERE me.id = ${class} UNION SELECT ${class}
+  SELECT g.id FROM class_groups('{suggested,declared,approved}') g JOIN class_groups('{suggested,declared,approved}') me ON me.hub = g.hub WHERE me.id = ${class} UNION SELECT ${class}
 ), has AS MATERIALIZED (SELECT m.id AS class, p.id AS property FROM member m CROSS JOIN LATERAL ancestors(m.id) a(id) JOIN property p ON p.class = a.id
 ), edge AS MATERIALIZED (
-  SELECT property1 AS a, property2 AS b, status = 'approved' AS ok FROM property_link WHERE status <> 'rejected' UNION ALL SELECT property2, property1, status = 'approved' FROM property_link WHERE status <> 'rejected'
+  SELECT property1 AS a, property2 AS b, status <> 'suggested' AS ok FROM property_link WHERE status <> 'rejected' UNION ALL SELECT property2, property1, status <> 'suggested' FROM property_link WHERE status <> 'rejected'
 ), reach(p, x, ok) AS (
   SELECT property, property, true FROM has WHERE class = ${class} UNION SELECT r.p, e.b, r.ok AND e.ok FROM reach r JOIN edge e ON e.a = r.x AND e.b IN (SELECT property FROM has)
 ), other AS (

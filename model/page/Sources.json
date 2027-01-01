@@ -8,7 +8,7 @@
         "children": [
             {
                 "widget": "markdown",
-                "markdown": "# Sources\nAdd the web address of an OpenAPI or JSON Schema file (JSON or YAML) or of an ontology in JSON-LD. Title, publisher and version come from the file."
+                "markdown": "# Sources\nAdd the web address of an OpenAPI or JSON Schema file (JSON or YAML), an ontology in JSON-LD or a W3C Thing Description. Title, publisher and version come from the file."
             },
             {
                 "widget": "button",

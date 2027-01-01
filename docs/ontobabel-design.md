@@ -94,7 +94,7 @@ I compared the current public specs of Stripe, Adyen, PayPal, Square, commerceto
 | Payment | Partly: `PayAction`, `MoneyTransfer`, payment status; no payment record | All four |
 | **Refund** | Only refund types for return policies | All four |
 | **Dispute** | Nothing; the word doesn't appear in any definition | All four |
-| **Payout** | Nothing; the word doesn't appear in any definition | All four use the word, but not with one meaning: a Stripe payout goes to the business itself, PayPal Payouts pay other people. Adyen and Square still need checking |
+| **Payout** | Nothing; the word doesn't appear in any definition | All four use the word, but not with one meaning: a Stripe payout goes to the business itself, PayPal Payouts pay other people. Square means the same as Stripe. Adyen has deprecated its Payout API in favour of Transfers |
 
 The finance ontology FIBO has `Payment`, `Payer` and `Payee`, but a search of its class names found no dispute, chargeback, payout or customer refund either. Other ontologies may cover them.
 
@@ -120,7 +120,7 @@ Only two things, both saved to `model/dj-config/decisions.jsonl`:
 1. **Web addresses of sources.** Format, title, publisher and version are derived from the file. People can correct title, publisher and license.
 2. **Decisions on links:** approve, reject, or add one by hand.
 
-Loaded now: Stripe, six PayPal APIs, schema.org, W3C vCard, BOT, Brick and RealEstateCore. Adyen and Square are candidates; neither has been loaded yet. The Siemens Building X APIs may fit in too, but need Siemens' written permission first.
+Loaded now: Stripe, Square, four Adyen and six PayPal APIs, schema.org, GS1, W3C vCard, three EU Core Vocabularies, BOT, Brick and RealEstateCore. The EU vocabularies needed a third reader, because they are SHACL profiles without classes of their own. The Siemens Building X APIs may fit in too, but need Siemens' written permission first.
 
 Files are loaded at run time and not committed.
 
@@ -130,12 +130,14 @@ Files are loaded at run time and not committed.
 |---|---|
 | `publisher` | `id`, `name`, `website` |
 | `source` | `id`, `publisher` →, `title`, `format`, `url`, `namespace`, `version`, `license`, `loaded_at` |
-| `class` | `id`, `source` →, `name`, `iri`, `description`, `parents`, `deprecated`, `key` |
-| `property` | `id`, `class` →, `name`, `iri`, `type`, `targets`, `required`, `description`, `key` |
+| `class` | `id`, `source` →, `name`, `iri`, `description`, `parents`, `deprecated`, `key`, `same_as` |
+| `property` | `id`, `class` →, `name`, `iri`, `type`, `targets`, `required`, `description`, `key`, `same_as` |
 | `class_link` | `id`, `class1` →, `class2` →, `status`, `score`, `reason`, `reviewed_by`, `reviewed_at` |
 | `property_link` | the same with `property1` →, `property2` → |
 
 - An API schema is a class, like an OWL class.
+- **A link has one of four states:** suggested, approved, rejected, or declared. Declared links come from the files themselves, so they are read again on each load and not saved. A person's decision counts more.
+- `same_as` holds the IRIs a file names. They become links when a source with that IRI is loaded.
 - **Groups are computed, not stored.** A group is everything connected by links that are not rejected. Its hub is the class with the most links, and gives it its name.
 - `key` is the name in the form that is compared. `parents` and `targets` are lists of class ids in one column, which keeps the model at four tables plus links.
 - Stable ids such as `stripe:address:city` come from the source, so loading again keeps the decisions. What is gone from the file is deleted; decisions on it stay, in case it comes back.
@@ -146,13 +148,14 @@ Files are loaded at run time and not committed.
 
 The rules are described in the [README](../README.md#how-links-are-found). Why they are made this way:
 
-- **Hub and spoke comes from the choice of partner.** Every class gets one link, to the best class that is a better hub than itself. On the current data that makes about 115 links to review in about 70 groups.
-- **There is more than one hub.** schema.org has no refund or dispute, so Stripe is the hub there. In buildings it is RealEstateCore.
+- **Hub and spoke comes from the choice of partner.** Every class gets one link, to the best class that is a better hub than itself. On the current data that makes about 265 links to review in about 125 groups.
+- **There is more than one hub.** schema.org has no refund or dispute, so Stripe and Square are the hubs there. Hubs can change when sources are added: Square took over addresses from Stripe. In buildings it is RealEstateCore.
+- **A hub can lack a property or name it in its own way.** Square calls the state `administrative_district_level_1`. Properties without a partner in the hub are therefore compared with the rest of the group.
 - **No search words.** The earlier version had hand-written synonyms per concept. Now descriptions and approved links provide them. Some pairs are missed until a person adds them, e.g. `room` and BOT's `Space`.
 - **Classes of one publisher are not compared with each other**, because six PayPal APIs repeat the same schemas. They come together through a shared hub.
 - **Deprecated classes are not suggested.** Brick's own Building and Floor are deprecated in favour of RealEstateCore.
 
-**Known weak spots:** PayPal Payouts are suggested as a Stripe payout and have to be rejected by a person. Generic types such as DateTime and Language form groups of little interest.
+**Known weak spots:** PayPal Payouts are suggested as a Stripe payout and have to be rejected by a person. The EU `Location` is a place, while Square's is a shop. The EU address shares no property name with the others, so its properties have to be linked by hand. Generic types such as DateTime and Language form groups of little interest.
 
 ## 7. Pages
 

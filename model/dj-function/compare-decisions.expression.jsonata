@@ -6,8 +6,8 @@
   $now := [
     $all('postgres', 'publisher').$row('publisher', $),
     $all('postgres', 'source').$row('source', {'id': id, 'publisher': publisher, 'title': title, 'url': url, 'namespace': namespace, 'license': license}),
-    $all('postgres', 'class_link')[status != 'suggested'].$row('class_link', $),
-    $all('postgres', 'property_link')[status != 'suggested'].$row('property_link', $)
+    $all('postgres', 'class_link')[status in ['approved', 'rejected']].$row('class_link', $),
+    $all('postgres', 'property_link')[status in ['approved', 'rejected']].$row('property_link', $)
   ];
   $file := $all('config', 'dj-config')[ID = $id];
   $saved := [$split($file.string, '\n')[$ != ''].$parseJson($)];

@@ -12,10 +12,10 @@ test('loading again refreshes the sources and keeps titles and decisions', async
   const [before, decided] = [await counts(dj), await decisions(dj)];
   const time = async () => Object.fromEntries((await rows(dj, 'source-stats')).map((s) => [s.id, s.loaded]));
   const old = await time();
-  // one of each kind: OpenAPI, an ontology, and a file with two ontologies. The others work alike
-  await call(dj, 'load', { sources: ['paypal-orders', 'vcard', 'brick'] });
+  // one of each kind: OpenAPI, an ontology, a SHACL profile, and a file with two ontologies. The others work alike
+  await call(dj, 'load', { sources: ['paypal-orders', 'vcard', 'core-person-vocabulary', 'brick'] });
   const now = await time();
-  for (const id of ['paypal-orders', 'vcard', 'brick', 'rec']) expect(now[id] > old[id], id).toBe(true);
+  for (const id of ['paypal-orders', 'vcard', 'core-person-vocabulary', 'brick', 'rec']) expect(now[id] > old[id], id).toBe(true);
   expect(now.stripe).toBe(old.stripe);
   const after = await counts(dj);
   for (const id of Object.keys(before)) {
@@ -33,6 +33,15 @@ test('a class that is gone from the file is gone from the app', async ({ dj }) =
   const classes = (await rows(dj, 'source-classes', { source: `${w}a` })).map((c) => c.id);
   expect(classes).toEqual([current]);
   expect(await dj.expression(`$count($all('${db}', 'property')[class = '${old}'])`)).toBe(0);
+});
+
+test('publisher, title and descriptions come from the file', async ({ dj }) => {
+  await dj.login();
+  const read = (reader: string, url: string) => dj.expression(`$call('${reader}', {'doc': $openJson('${url}'), 'url': '${url}', 'sources': []}).{'source': source, 'publisher': publisher, 'level': property[name = 'adminUnitL1'].description}`);
+  // the file says github.com is its contact, but the API is Adyen's
+  expect(await read('read-openapi', 'https://raw.githubusercontent.com/Adyen/adyen-openapi/main/json/DisputeService-v30.json')).toMatchObject({ source: { id: 'adyen-disputes' }, publisher: { name: 'Adyen' } });
+  const eu = await read('read-shacl', 'https://raw.githubusercontent.com/SEMICeu/Core-Person-Vocabulary/master/releases/2.1.2/shacl/core-person-ap-SHACL.jsonld');
+  expect(eu).toMatchObject({ source: { id: 'core-person-vocabulary', version: '2.1.2' }, level: expect.stringMatching(/^The name of the uppermost level/) });
 });
 
 test('only web addresses of known formats can be added', async ({ dj }) => {

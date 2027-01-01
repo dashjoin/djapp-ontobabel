@@ -13,10 +13,14 @@
   $refs := function($p) { $distinct([$p.`$ref`, $p.items.`$ref`, $p.allOf.`$ref`, $p.anyOf.`$ref`, $p.oneOf.`$ref`]) };
   $schemas := $exists($doc.components.schemas) ? $doc.components.schemas : $merge([$doc.definitions, $doc.`$defs`]);
 
-  /* whose API it is: the address of the company or the API, else of the file */
-  $site := [$doc.info.contact.url, $doc.servers.url[$contains($, '//')], $doc.host ? 'https://' & $doc.host, $url][$exists($)][0];
+  /* whose API it is: the address of the company or the API, else of the file. GitHub only hosts files */
+  $site := [$doc.info.contact.url, $doc.servers.url[$contains($, '//')], $doc.host ? 'https://' & $doc.host, $url][$exists($)];
+  $site := [$site[$not($contains($, /github(usercontent)?\.com/))], $site][0];
   $domain := $split($split($replace($site, /^[a-z]+:\/*/, ''), /[\/:]/)[0], '.')[[-2..-1]];
   $key := $slug($domain[0]);
+  /* squareup.com belongs to Square */
+  $first := $slug($split($string($doc.info.title), ' ')[0]);
+  $key := $length($first) > 3 and $substring($key, 0, $length($first)) = $first ? $first : $key;
   /* spelled as in the texts of the file: PayPal, not Paypal */
   $texts := $join([$doc.info.title, $doc.info.description, $doc.servers.description, $doc.info.contact.name], ' ');
   $at := $length($substringBefore($lowercase($texts), $key));
@@ -26,6 +30,19 @@
   $title := $contains($lowercase($title), $lowercase($brand)) ? $title : $brand & ' ' & $title;
   $rest := $slug($replace($replace($lowercase($title), $lowercase($brand), ''), /\bapi\b/, ''));
   $id := $row ? $row.id : $key & ($rest ? '-' & $rest : '');
+
+  /* annotations of the schema: x-jsonld-type names its class, x-jsonld-context the meaning of its properties */
+  $expand := function($term, $context) {(
+    $v := $type($term) = 'object' ? $term.`@id` : $term;
+    $prefix := $type($v) = 'string' and $contains($v, ':') ? $lookup($context, $substringBefore($v, ':'));
+    $type($v) != 'string' or $contains($v, /^@/) ? '' : $contains($v, '://') ? $v : $type($prefix) = 'string' ? $prefix & $substringAfter($v, ':') : $context.`@vocab` and $not($contains($v, ':')) ? $context.`@vocab` & $v : ''
+  )};
+  $context := function($x) { $merge([$x.`x-jsonld-context`[$type($) = 'object']]) };
+  $means := function($x, $k) {(
+    $c := $context($x);
+    $t := $lookup($c, $k);
+    $k in $keys($c) ? $expand($t, $c) : $expand($k, $c)
+  )};
 
   $props := function($x, $depth) {
     $depth > 4 ? {} : $merge([
@@ -46,10 +63,10 @@
     'publisher': {'id': $row.publisher ? $row.publisher : $key, 'name': $brand, 'website': 'https://' & $join($domain, '.')},
     'source': {'id': $id, 'publisher': $row.publisher ? $row.publisher : $key, 'title': $title, 'format': 'openapi', 'url': $url,
       'version': $string($doc.info.version), 'license': $doc.info.license.name},
-    'class': [$each($schemas, function($x, $n) { {'id': $id & ':' & $n, 'name': $n, 'description': $x.description, 'parents': $join($x.allOf.`$ref`.($id & ':' & $name($)), ' '), 'deprecated': $x.deprecated = true} })],
+    'class': [$each($schemas, function($x, $n) { {'id': $id & ':' & $n, 'name': $n, 'description': $x.description, 'parents': $join($x.allOf.`$ref`.($id & ':' & $name($)), ' '), 'deprecated': $x.deprecated = true, 'same_as': $join([$x.`x-jsonld-type`.$expand($, $context($x))][$ != ''], ' ')} })],
     'property': [$each($schemas, function($x, $n) {(
       $c := $id & ':' & $n;
-      $walk($props($x, 0), $append($x.required, $x.allOf.required), '', 1).$merge([{'id': $c & ':' & name, 'class': $c}, $])
+      $walk($props($x, 0), $append($x.required, $x.allOf.required), '', 1).$merge([{'id': $c & ':' & name, 'class': $c, 'same_as': $exists($x.`x-jsonld-context`) and $not($contains(name, '.')) ? $means($x, name) : ''}, $])
     )}).$]
   }
 )

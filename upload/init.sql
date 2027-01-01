@@ -1,11 +1,16 @@
 create table if not exists publisher(id text primary key, name text not null, website text);
 create table if not exists source(id text primary key, publisher text, title text, format text, url text, namespace text, version text, license text, loaded_at timestamp);
+-- same_as: the IRIs that the file itself declares to mean the same, separated by spaces. They become links once their source is loaded
 -- parents and targets hold class ids, separated by spaces. key is the name in the form that is compared, see words and property_key
-create table if not exists class(id text primary key, source text, name text, iri text, description text, parents text, deprecated boolean, key text);
-create table if not exists property(id text primary key, class text, name text, iri text, type text, targets text, required boolean, description text, key text);
--- "same as" between two classes or two properties. It has no direction, so the smaller id always comes first. status: suggested, approved, rejected
+create table if not exists class(id text primary key, source text, name text, iri text, description text, parents text, deprecated boolean, key text, same_as text);
+alter table class add column if not exists same_as text;
+create table if not exists property(id text primary key, class text, name text, iri text, type text, targets text, required boolean, description text, key text, same_as text);
+alter table property add column if not exists same_as text;
+-- "same as" between two classes or two properties. It has no direction, so the smaller id always comes first. status: suggested, approved, rejected, or declared: a file says so
 create table if not exists class_link(id text primary key, class1 text, class2 text, status text, score integer, reason text, reviewed_by text, reviewed_at timestamp);
 create table if not exists property_link(id text primary key, property1 text, property2 text, status text, score integer, reason text, reviewed_by text, reviewed_at timestamp);
+-- http or https, with or without www: it is the same IRI
+create or replace function iri_key(iri text) returns text language sql immutable as 'select regexp_replace(iri, ''^https?://(www\.)?'', '''')';
 create index if not exists class_source on class(source);
 create index if not exists property_class on property(class);
 create index if not exists class_link_1 on class_link(class1);
@@ -16,8 +21,8 @@ create index if not exists property_link_2 on property_link(property2);
 create or replace function words(name text) returns text[] language sql immutable as 'select string_to_array(trim(regexp_replace(regexp_replace(lower(regexp_replace(regexp_replace(name, ''([a-z0-9])([A-Z])'', ''\1 \2'', ''g''), ''([A-Z]+)([A-Z][a-z])'', ''\1 \2'', ''g'')), ''[^a-z0-9]+'', '' '', ''g''), ''(\w\w[^su\W])s\M'', ''\1'', ''g'')), '' '')';
 -- a property name without the words of its class: addressCountry of a PostalAddress is its country. But its postalCode is not just a code
 create or replace function property_key(name text, class_key text) returns text language sql immutable as 'select case when short is null or short in (''code'', ''number'', ''name'', ''date'', ''type'', ''id'', ''status'', ''method'') then long else short end from (select string_agg(x, '''' order by o) filter (where x <> all (string_to_array(class_key, '' '')) and x not in (''has'', ''is'')) as short, string_agg(x, '''' order by o) as long from unnest(words(name)) with ordinality u(x, o)) k';
--- what a description is about: "The postal code of ..." gives postalcode, and "A city, town, or village." or "(e.g. city or town)" each word of that list
-create or replace function described(description text) returns text[] language sql immutable as 'select array_append(words(concat_ws('' '', substring(d from ''^\w+(?:, (?:or |and )?\w+){2,}''), substring(d from ''^[^.]*\(e\.g\.,? (\w+(?:(?:,| or|, or) \w+)*)\)''))), array_to_string(words(substring(d from ''^(.*?)(?:\s+(?:of|in|for|that|which|associated|where|to|is|are|as|on|at|with|this|from|when|by)\M|[.,;:(]|$)'')), '''')) from (select regexp_replace(left(description, 150), ''^\W*(?:(?:an?|the)\s+)?'', '''', ''i'') as d) t';
+-- what a description is about: "The postal code of ..." gives postalcode, and "A city, town, or village.", "The city or town of ..." or "(e.g. city or town)" each word of that list
+create or replace function described(description text) returns text[] language sql immutable as 'select array_append(array_remove(array_remove(words(concat_ws('' '', substring(d from ''^\w+(?:, (?:or |and )?\w+){2,}''), substring(d from ''^\w+ or \w+(?= of\M|[.,;(]|$)''), substring(d from ''^[^.]*\(e\.g\.,? (\w+(?:(?:,| or|, or) \w+)*)\)''))), ''or''), ''and''), array_to_string(words(substring(d from ''^(.*?)(?:\s+(?:of|in|for|that|which|associated|where|to|is|are|as|on|at|with|this|from|when|by)\M|[.,;:(]|$)'')), '''')) from (select regexp_replace(left(description, 150), ''^\W*(?:(?:an?|the)\s+)?'', '''', ''i'') as d) t';
 -- a class with everything it inherits from
 create or replace function ancestors(class_id text) returns setof text language sql stable as 'with recursive a(id) as (select class_id union select p from a join class k on k.id = a.id, unnest(string_to_array(k.parents, '' '')) p) select id from a';
 -- linked classes form groups. The hub is the one with the most links, and gives the group its name

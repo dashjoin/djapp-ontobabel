@@ -50,10 +50,11 @@
     /* http://www.w3.org/2006/vcard/ns# -> www.w3.org, vcard. w3id.org and purl.org only redirect, so there the path says whose it is */
     $segments := $split($replace($space, /^[a-z]+:\/*|[#\/]$/, ''), '/');
     $host := $replace($segments[0], /^www\./, '');
-    $path := $segments[[1..20]][$not($ in ['ns', 'ontology', 'schema', 'vocab', 'terms', 'core']) and $not($contains($, /^[0-9.]+$/))];
-    $short := $count($path) > 0 ? $path[-1] : $host;
+    $path := $segments[[1..20]][$not($ in ['ns', 'ontology', 'schema', 'vocab', 'voc', 'terms', 'core']) and $not($contains($, /^[0-9.]+$/))];
+    /* ref.gs1.org -> gs1 */
+    $short := $count($path) > 0 ? $path[-1] : $split($host, '.')[-2];
     $id := $row ? $row.id : $slug($short);
-    $key := $row.publisher ? $row.publisher : $slug($host in ['w3id.org', 'purl.org'] ? $path[0] : $host);
+    $key := $row.publisher ? $row.publisher : $slug($host in ['w3id.org', 'purl.org'] ? $path[0] : $replace($host, /^ref\./, ''));
     $own := function($i) { $starts($i, $space) };
     $nodes := $graph[$own($iri(`@id`))].$norm($);
     $ref := function($v) { $type($v) = 'string' ? $iri($v) : $v.`@id` };
@@ -68,6 +69,8 @@
           : $restrictions([`owl:unionOf`, `owl:intersectionOf`])
       )
     };
+    /* the equal terms of other ontologies that a term names */
+    $same := function($n, $kind) { $join($distinct($append($refs([$n.`owl:sameAs`, $lookup($n, $kind)]), $refs($lookup($n, 'skos:exactMatch')))[$type($) = 'string' and $contains($, '://')]), ' ') };
     $classes := $nodes[$has(`@type`, ['rdfs:Class', 'owl:Class'])];
     $ids := $classes{`@id`: true};
     $node := $nodes{`@id`: $};
@@ -100,7 +103,7 @@
       {
         'id': $class & ':' & $local($u[0].property), 'class': $class,
         'name': $local($u[0].property), 'iri': $u[0].property, 'type': $join($ranges.$local($), '|'),
-        'description': $text([$p.`rdfs:comment`, $p.`skos:definition`]), 'targets': $join($ranges[$lookup($ids, $)].($id & ':' & $local($)), ' ')}
+        'description': $text([$p.`rdfs:comment`, $p.`skos:definition`]), 'same_as': $same($p, 'owl:equivalentProperty'), 'targets': $join($ranges[$lookup($ids, $)].($id & ':' & $local($)), ' ')}
     )});
     /* what the ontology says about itself, if its header is about this namespace */
     $head := $headers[$starts($iri(`@id`), $replace($space, /[#\/]$/, '')) or ($count($spaces) = 1) or $contains($lowercase($iri(`@id`)), '/' & $lowercase($short))][0].$norm($);
@@ -110,7 +113,7 @@
       'source': {'id': $id, 'publisher': $key, 'title': $title ? $title : $short, 'format': 'rdf', 'url': $url, 'namespace': $space,
         'version': $string($text($head.`owl:versionInfo`)), 'license': $ref([$head.`http://purl.org/dc/terms/license`][0])},
       'class': [$classes.{'id': $id & ':' & $local(`@id`), 'name': $local(`@id`), 'iri': `@id`, 'description': $text([`rdfs:comment`, `skos:definition`]),
-        'parents': $join($distinct($refs(`rdfs:subClassOf`)[$lookup($ids, $)].($id & ':' & $local($))), ' '), 'deprecated': $string($text(`owl:deprecated`)) = 'true'}],
+        'parents': $join($distinct($refs(`rdfs:subClassOf`)[$lookup($ids, $)].($id & ':' & $local($))), ' '), 'deprecated': $string($text(`owl:deprecated`)) = 'true', 'same_as': $same($, 'owl:equivalentClass')}],
       'property': [$fields]
     }
   )

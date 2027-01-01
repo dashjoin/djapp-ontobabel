@@ -1,0 +1,30 @@
+(
+  /* A W3C Thing Description or Thing Model -> one source with one class, the thing: {'doc': ..., 'url': ..., 'sources': the rows of this URL}.
+     Its properties, actions and events become properties. @type names what they are in an ontology */
+  $doc := doc;
+  $url := url;
+  $row := sources[0];
+  $slug := function($t) { $replace($replace($lowercase($t), /[^a-z0-9]+/, '-'), /^-|-$/, '') };
+  $context := $merge([$doc.`@context`[$type($) = 'object']]);
+  /* brick:Temperature_Sensor -> its IRI. Words of the TD standard itself, such as Thing, have no prefix or tm: */
+  $expand := function($v) {(
+    $prefix := $contains($v, ':') ? $lookup($context, $substringBefore($v, ':'));
+    $contains($v, '://') ? $v : $type($prefix) = 'string' ? $prefix & $substringAfter($v, ':') : $context.`@vocab` and $not($contains($v, ':')) and $v != 'Thing' ? $context.`@vocab` & $v
+  )};
+  $same := function($x) { $join($distinct([$x.`@type`.$expand($)]), ' ') };
+  /* whose it is: GitHub only hosts files, so there the first folder says it */
+  $segments := $split($replace($url, /^[a-z]+:\/*/, ''), '/');
+  $owner := $contains($segments[0], /github(usercontent)?\.com$/) ? $segments[1] : $replace($segments[0], /^www\./, '');
+  $key := $row.publisher ? $row.publisher : $slug($owner);
+  $id := $row ? $row.id : $slug($owner & ' ' & $doc.title);
+  $class := $id & ':' & $replace($doc.title, /\s+/, '_');
+  $rows := function($group, $type) {
+    $each($group, function($x, $k) { {'id': $class & ':' & $k, 'class': $class, 'name': $k, 'type': $type ? $type : $x.type, 'description': $x.description ? $x.description : $x.title, 'required': false, 'same_as': $same($x)} })
+  };
+  {
+    'publisher': {'id': $key, 'name': $owner, 'website': 'https://' & ($owner = $segments[1] ? 'github.com/' & $owner : $segments[0])},
+    'source': {'id': $id, 'publisher': $key, 'title': $doc.title, 'format': 'wot', 'url': $url, 'version': $string($doc.version.model ? $doc.version.model : $doc.version.instance)},
+    'class': [{'id': $class, 'name': $doc.title, 'description': $doc.description, 'same_as': $same($doc)}],
+    'property': [$rows($doc.properties, null), $rows($doc.actions, 'action'), $rows($doc.events, 'event')]
+  }
+)

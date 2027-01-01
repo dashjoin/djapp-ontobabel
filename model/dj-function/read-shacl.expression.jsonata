@@ -1,0 +1,37 @@
+(
+  /* A SHACL application profile in JSON-LD, e.g. an EU Core Vocabulary -> one source: {'doc': ..., 'url': ..., 'sources': the rows of this URL}.
+     A profile defines no classes. It says which properties to use with classes of several vocabularies, so each target class becomes a class */
+  $doc := doc;
+  $url := url;
+  $row := sources[0];
+  $local := function($iri) { $replace($iri, /^.*[:\/#]/, '') };
+  $slug := function($t) { $replace($replace($lowercase($t), /[^a-z0-9]+/, '-'), /^-|-$/, '') };
+  $text := function($v) { $type($v) = 'object' ? $v.en : $v };
+  /* https://semiceu.github.io/Core-Person-Vocabulary/releases/2.1.2/ -> semiceu, Core-Person-Vocabulary, 2.1.2 */
+  $segments := $split($replace($doc.`@id`, /^[a-z]+:\/*|[#\/]$/, ''), '/');
+  $owner := $replace($segments[0], /^www\.|\.github\.io$/, '');
+  $short := $count($segments) > 1 ? $segments[1] : $owner;
+  $id := $row ? $row.id : $slug($short);
+  $key := $row.publisher ? $row.publisher : $slug($owner);
+  /* data types and "any resource" are no classes of the domain */
+  $shapes := $doc.shapes[`sh:targetClass` and $not($contains(`sh:targetClass`, /XMLSchema#|rdf-syntax-ns#|rdf-schema#|skos\/core#/))];
+  $ids := $shapes{`sh:targetClass`: true};
+  {
+    'publisher': {'id': $key, 'name': $owner, 'website': 'https://' & $segments[0]},
+    'source': {'id': $id, 'publisher': $key, 'title': $replace($short, /-/, ' '), 'format': 'shacl', 'url': $url, 'version': $segments[$contains($, /^[0-9][0-9.]*$/)][-1]},
+    'class': [$each($shapes{`sh:targetClass`: $}, function($s, $c) { {'id': $id & ':' & $local($c), 'name': $local($c), 'iri': $c, 'description': $text([$s.`sh:description`][0])} })],
+    /* a property has one shape per rule, such as its type or its number of values */
+    'property': [$each($shapes{`sh:targetClass`: [`sh:property`]}, function($rules, $c) {
+      $each($rules[`sh:path`]{`sh:path`: [$]}, function($p, $path) {(
+        $ranges := $distinct([$p.`sh:class`, $p.`sh:datatype`]);
+        /* INSPIRE writes LocatorDesignator.type */
+        $name := $replace($local($path), /^.*\./, '');
+        {
+          'id': $id & ':' & $local($c) & ':' & $name, 'class': $id & ':' & $local($c), 'name': $name, 'iri': $path, 'type': $join($ranges.$local($), '|'),
+          'required': $max([0, $p.`sh:minCount`.$number($)]) > 0, 'description': $text([$p.`sh:description`][0]),
+          'targets': $join($ranges[$lookup($ids, $)].($id & ':' & $local($)), ' ')
+        }
+      )})
+    }).$]
+  }
+)

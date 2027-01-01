@@ -8,7 +8,7 @@
         "children": [
             {
                 "widget": "markdown",
-                "markdown": "# Review\nDo these mean the same? Approve or reject, best suggestions first. Approving two classes also approves their properties with the same name; the other properties then appear in the second table. After a rejection, the next best partner is suggested."
+                "markdown": "# Review\nDo these mean the same? Approve or reject, best suggestions first. Approving two classes also approves their properties with the same name; the other properties then appear in the second table. After a rejection, the next best partner is suggested.\n\nLinks that a file itself states are **declared** and need no approval. They are listed with the decisions, where you can reject them."
             },
             {
                 "widget": "table",
@@ -54,7 +54,8 @@
                     }
                 },
                 "actions": {
-                    "Take back": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
+                    "Take back": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)",
+                    "Reject": "($r := $call('review', {'table': 'class_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
                 }
             },
             {
@@ -69,7 +70,8 @@
                     }
                 },
                 "actions": {
-                    "Take back": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)"
+                    "Take back": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'suggested'}); $refresh(); $r)",
+                    "Reject": "($r := $call('review', {'table': 'property_link', 'ids': [selected.link], 'status': 'rejected'}); $refresh(); $r)"
                 }
             }
         ]

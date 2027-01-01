@@ -8,12 +8,14 @@
     $contains($url, /^(https?:\/\/|file:upload\/)/) ? true : $error('Not a web address: ' & $url);
     $doc := $contains($url, /\.ya?ml$/) ? $openYaml($url) : $openJson($url);
     $rows := [$all('postgres', 'source')[url = $url]];
-    $reader := $type($doc) = 'array' or $exists($doc.`@graph`) ? 'rdf'
+    $reader := $exists($doc.shapes) ? 'shacl'
+      : $type($doc) = 'object' and $exists($doc.title) and $exists($doc.`@context`) and ($exists($doc.properties) or $exists($doc.actions) or $exists($doc.events)) ? 'wot'
+      : $type($doc) = 'array' or $exists($doc.`@graph`) ? 'rdf'
       : $exists($doc.components.schemas) or $exists($doc.definitions) or $exists($doc.`$defs`) ? 'openapi'
-      : $error('Neither OpenAPI, JSON Schema nor an ontology in JSON-LD: ' & $url);
+      : $error('Neither OpenAPI, JSON Schema, a Thing Description nor an ontology in JSON-LD: ' & $url);
     /* a file can hold several ontologies, so the first time it can become more than one source */
     $file := {'doc': $doc, 'url': $url, 'sources': $rows};
-    ($reader = 'rdf' ? $call('read-rdf', $file) : $call('read-openapi', $file)).(
+    ($reader = 'shacl' ? $call('read-shacl', $file) : $reader = 'wot' ? $call('read-wot', $file) : $reader = 'rdf' ? $call('read-rdf', $file) : $call('read-openapi', $file)).(
       $count(class) = 0 ? $error('No classes found in ' & $url);
       $r := $;
       $old := $rows[id = $r.source.id];

@@ -1,0 +1,9 @@
+{
+    "ID": "read-wot",
+    "djClassName": "org.dashjoin.function.Invoke",
+    "type": "read",
+    "roles": [
+        "admin"
+    ],
+    "expression-pointer": "expression.jsonata"
+}

@@ -1,5 +1,5 @@
 export default ({ React, sdk, ui }) => {
-  const W = 900, H = 520;
+  const W = 900, H = 640;
 
   /** places the sources: connected ones attract each other, all others keep their distance. Always the same result for the same data */
   function place(nodes, edges) {
@@ -30,6 +30,17 @@ export default ({ React, sdk, ui }) => {
         p.y = Math.min(H - 45, Math.max(35, p.y + move[i].y * s));
       });
     }
+    /* the names must not overlap: push circles with their labels apart */
+    const half = nodes.map((n) => Math.max(30, String(n.title).length * 3.9 + 6));
+    for (let step = 0; step < 300; step++)
+      for (let i = 0; i < at.length; i++)
+        for (let j = i + 1; j < at.length; j++) {
+          const dx = at[j].x - at[i].x, dy = at[j].y - at[i].y, ox = half[i] + half[j] - Math.abs(dx), oy = 80 - Math.abs(dy);
+          if (ox <= 0 || oy <= 0) continue;
+          const sx = ox < oy ? (Math.sign(dx) || 1) * ox / 4 : 0, sy = ox < oy ? 0 : (Math.sign(dy) || 1) * oy / 4;
+          at[i].x -= sx; at[j].x += sx; at[i].y -= sy; at[j].y += sy;
+          for (const k of [i, j]) { at[k].x = Math.min(W - half[k], Math.max(half[k], at[k].x)); at[k].y = Math.min(H - 45, Math.max(35, at[k].y)); }
+        }
     return new Map(nodes.map((n, i) => [n.id, at[i]]));
   }
 
@@ -55,16 +66,16 @@ export default ({ React, sdk, ui }) => {
         <ui.CardContent className="px-4">
           <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Network of sources" style={{ width: '100%', height: 'auto' }}>
             {edges.map((e) => {
-              const a = at.get(e.source1), b = at.get(e.source2), n = e.approved + e.suggested, on = edge && edge.source1 === e.source1 && edge.source2 === e.source2;
+              const a = at.get(e.source1), b = at.get(e.source2), ok = e.approved + e.declared, n = ok + e.suggested, on = edge && edge.source1 === e.source1 && edge.source2 === e.source2;
               if (!a || !b) return null;
-              const label = `${e.title1} and ${e.title2}: ${e.approved} approved, ${e.suggested} suggested`;
+              const label = `${e.title1} and ${e.title2}: ${e.declared} declared, ${e.approved} approved, ${e.suggested} suggested`;
               const show = open(() => setEdge(e));
               return (
                 <g key={e.source1 + ' ' + e.source2} role="button" tabIndex={0} aria-label={label} onClick={show} onKeyDown={show} style={{ cursor: 'pointer' }}>
                   <title>{label}</title>
                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth={18} />
-                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? 'var(--chart-2)' : 'var(--primary)'} strokeOpacity={on ? 1 : e.approved ? 0.75 : 0.35}
-                    strokeWidth={1.5 + 2 * Math.sqrt(n)} strokeDasharray={e.approved ? undefined : '7 6'} />
+                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? 'var(--chart-2)' : 'var(--primary)'} strokeOpacity={on ? 1 : ok ? 0.75 : 0.35}
+                    strokeWidth={1.5 + 2 * Math.sqrt(n)} strokeDasharray={ok ? undefined : '7 6'} />
                 </g>
               );
             })}
@@ -85,7 +96,7 @@ export default ({ React, sdk, ui }) => {
               <ul style={{ columns: '18rem', marginTop: 8 }}>
                 {shown.map((l) => (
                   <li key={l.link} style={{ breakInside: 'avoid', padding: '2px 0' }}>
-                    <ui.AppLink href={href(l.id1)}>{l.name1}</ui.AppLink> = <ui.AppLink href={href(l.id2)}>{l.name2}</ui.AppLink>{l.status === 'approved' ? '' : ' ?'}
+                    <ui.AppLink href={href(l.id1)}>{l.name1}</ui.AppLink> = <ui.AppLink href={href(l.id2)}>{l.name2}</ui.AppLink>{l.status === 'suggested' ? ' ?' : ''}
                   </li>
                 ))}
               </ul>

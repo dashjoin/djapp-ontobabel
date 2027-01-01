@@ -9,6 +9,9 @@ test('classes that mean the same end up in one group', async ({ dj }) => {
   const group = async (cls: string) => (await rows(dj, 'group-classes', { class: cls })).map((c) => c.id);
   // different names: found by shared properties, and by "a.k.a. storey" in a description
   expect(await group('stripe:address')).toEqual(expect.arrayContaining(['schema-org:PostalAddress', 'vcard:Address', 'paypal-orders:address_portable', 'rec:PostalAddress']));
+  // the long variants of a class add nothing if its plain form fits as well
+  expect(await group('stripe:address')).not.toContain('stripe:three_d_secure_standalone_resource_shipping_address');
+  expect(await group('core-business-vocabulary:LegalEntity')).toContain('adyen-legal-entity-management:LegalEntityInfo');
   expect(await group('bot:Storey')).toContain('rec:Level');
   expect(await group('stripe:refund')).toEqual(expect.arrayContaining(['paypal-orders:refund', 'paypal-payments:refund']));
   // technical classes that every API has are not worth a link
@@ -23,6 +26,21 @@ test('the properties of an address are found under other names', async ({ dj }) 
   expect(other('city')).toEqual(expect.arrayContaining(['admin_area_2', 'addressLocality', 'locality']));
   expect(other('postal_code')).toEqual(expect.arrayContaining(['postalCode', 'postal-code']));
   expect(other('state')).toContain('addressRegion');
+});
+
+test('a property that the hub lacks finds its partner elsewhere in the group', async ({ dj }) => {
+  await dj.login();
+  const w = word(dj);
+  const classes = [];
+  for (const s of ['a', 'b', 'c']) classes.push(await testSource(dj, s, w, ['alpha', 'beta']));
+  await call(dj, 'suggest');
+  const links = (await rows(dj, 'class-links')).filter((l) => classes.includes(l.id1));
+  const hub = classes.find((c) => links.every((l) => l.id1 === c || l.id2 === c))!;
+  const [x, y] = classes.filter((c) => c !== hub);
+  for (const c of [x, y]) await testSource(dj, c.split(':')[0].slice(-1), w, ['alpha', 'beta', 'gamma']);
+  await testSource(dj, hub.split(':')[0].slice(-1), w, ['alpha', 'beta']);
+  await call(dj, 'suggest');
+  expect(await statusOf(dj, 'property_link', link(`${x}:gamma`, `${y}:gamma`))).toBe('suggested');
 });
 
 test('a group gets one hub and few links', async ({ dj }) => {
@@ -41,11 +59,13 @@ test('a group gets one hub and few links', async ({ dj }) => {
 test('approving classes approves their properties of the same name, taking it back opens them again', async ({ dj }) => {
   await dj.login();
   const w = word(dj);
-  const a = await testSource(dj, 'a', w, ['alpha', `${w}_beta`, 'gamma']);
-  const b = await testSource(dj, 'b', w, ['alpha', 'beta', ['other', 'The gamma of this thing.']]);
+  const a = await testSource(dj, 'a', w, ['alpha', `${w}_beta`, 'gamma', ['delta', 'The hill or dale of this thing.']]);
+  const b = await testSource(dj, 'b', w, ['alpha', 'beta', ['other', 'The gamma of this thing.'], ['third', 'A hill, dale, or moor.']]);
   await call(dj, 'suggest');
   const cls = link(a, b);
   const [alpha, beta, gamma] = [link(`${a}:alpha`, `${b}:alpha`), link(`${a}:${w}_beta`, `${b}:beta`), link(`${a}:gamma`, `${b}:other`)];
+  // both descriptions list the same words
+  expect(await statusOf(dj, 'property_link', link(`${a}:delta`, `${b}:third`))).toBe('suggested');
   for (const p of [alpha, beta, gamma]) expect(await statusOf(dj, 'property_link', p), p).toBe('suggested');
 
   await review(dj, 'class_link', [cls], 'approved');

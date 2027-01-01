@@ -40,6 +40,16 @@ export async function testSource(dj: Dashjoin, suffix: string, className: string
   return cls;
 }
 
+/** reads a document like the loader does, as a source of its own. Returns the prefix of its class ids */
+export async function testDocument(dj: Dashjoin, suffix: string, reader: string, doc: object, namespace?: string) {
+  const id = word(dj) + suffix;
+  created.push(id);
+  const args = { doc, url: `https://example.com/${id}.json`, sources: [{ id, publisher: id, namespace }] };
+  await dj.expression(`($r := $call('${reader}', $parseJson(${JSON.stringify(JSON.stringify(args))}));
+    $query('${db}', 'write-source', {'source': $string($r.source), 'publisher': $string($r.publisher), 'classes': $string([$r.class]), 'properties': $string([$r.property])}))`);
+  return id;
+}
+
 export async function removeTestSources(dj: Dashjoin) {
   for (const source of created.splice(0)) await call(dj, 'remove-source', { source });
 }
