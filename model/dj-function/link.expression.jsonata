@@ -8,7 +8,10 @@
   a = b ? $error('Something is always the same as itself');
   $ids := a < b ? [a, b] : [b, a];
   $id := $join($ids, ' = ');
-  $exists($all('postgres', table)[id = $id]) ? true : $create('postgres', table, {'id': $id, $kind & '1': $ids[0], $kind & '2': $ids[1], 'status': 'suggested', 'reason': 'added by hand'});
+  $old := $all('postgres', table)[id = $id];
+  $exists($old) ? ($old.status = 'rejected' ? $update('postgres', table, $id, {'status': 'suggested'})) : $create('postgres', table, {'id': $id, $kind & '1': $ids[0], $kind & '2': $ids[1], 'status': 'suggested', 'reason': 'added by hand'});
+  /* approving classes also approves the links between their properties, so these have to be there first */
+  table = 'class_link' ? $query('postgres', 'suggest-property-links');
   $call('review', {'table': table, 'ids': [$id], 'status': 'approved'});
   'Linked'
 )

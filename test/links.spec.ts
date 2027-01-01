@@ -111,12 +111,20 @@ test('approved names are recognised elsewhere', async ({ dj }) => {
 test('links can be added by hand, doubtful requests are refused', async ({ dj }) => {
   await dj.login();
   const w = word(dj);
-  const a = await testSource(dj, 'a', `${w}first`, ['alpha']);
-  const b = await testSource(dj, 'b', `${w}second`, ['beta']);
+  const a = await testSource(dj, 'a', `${w}first`, ['alpha', 'gamma']);
+  const b = await testSource(dj, 'b', `${w}second`, ['beta', 'gamma']);
   await call(dj, 'suggest');
   expect(await statusOf(dj, 'class_link', link(a, b))).toBeUndefined();
   await call(dj, 'link', { table: 'class_link', a: b, b: a });
   expect(await dj.read(db, 'class_link', link(a, b))).toMatchObject({ status: 'approved', reason: 'added by hand' });
+  /* as on the review page, properties with the same name are approved, too, also after a rejection */
+  const property = (name: string) => statusOf(dj, 'property_link', link(`${a}:${name}`, `${b}:${name}`));
+  expect(await property('gamma')).toBe('approved');
+  await review(dj, 'class_link', [link(a, b)], 'rejected');
+  expect(await property('gamma')).not.toBe('approved');
+  await call(dj, 'link', { table: 'class_link', a, b });
+  expect(await statusOf(dj, 'class_link', link(a, b))).toBe('approved');
+  expect(await property('gamma')).toBe('approved');
   await expect(call(dj, 'link', { table: 'class_link', a, b: a })).rejects.toThrow(/same as itself/);
   await expect(call(dj, 'link', { table: 'class_link', a, b: `${w}nothing` })).rejects.toThrow();
   await expect(call(dj, 'link', { table: 'source', a, b })).rejects.toThrow(/Unknown table/);

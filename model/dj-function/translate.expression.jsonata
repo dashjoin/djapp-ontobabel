@@ -21,13 +21,13 @@
     $timeB := $has($b, /RFC ?3339|ISO.?8601|timestamp|date and time|date-time/i);
     $dayB := $has($b, /YYYY-MM-DD/);
     $amount := ($type($v) = 'number' or ($type($v) = 'string' and $contains($v, /^-?\d+(\.\d+)?$/))) and $contains($a.name & ' ' & $b.name, $money);
-    $number := $b.type in ['integer', 'number'];
+    $numeric := $b.type in ['integer', 'number'];
     $amount and $centsA != $centsB ? {'status': 'open', 'note': 'The unit differs: ' & ($centsA ? 'here' : 'there') & ' it is the smallest one, such as cents, so most amounts are off by a factor of 100'}
       : $epochA and $type($v) = 'number' and $not($epochB) ? ($dayB ? {'status': 'converted', 'code': '$substring($fromMillis(' & $x & ' * 1000), 0, 10)', 'value': $substring($fromMillis($v * 1000), 0, 10), 'note': 'Seconds since 1970 to a day'}
           : $timeB ? {'status': 'converted', 'code': '$fromMillis(' & $x & ' * 1000)', 'value': $fromMillis($v * 1000), 'note': 'Seconds since 1970 to a date and time'}
           : {'status': 'open', 'note': 'Seconds since 1970 here, something else there'})
       : $epochB and $type($v) = 'string' ? ($contains($v, /^\d{4}-\d\d-\d\d/) ? {'status': 'converted', 'code': '$floor($toMillis(' & $x & ') / 1000)', 'value': $floor($toMillis($v) / 1000), 'note': 'Date to seconds since 1970'} : {'status': 'open', 'note': 'Seconds since 1970 there, something else here'})
-      : $number and $type($v) = 'string' ? ($contains($v, /^-?\d+(\.\d+)?$/) ? {'status': $amount ? 'check' : 'converted', 'code': '$number(' & $x & ')', 'value': $number($v), 'note': 'Text to number'} : {'status': 'open', 'note': 'A text here, a number there'})
+      : $numeric and $type($v) = 'string' ? ($contains($v, /^-?\d+(\.\d+)?$/) ? {'status': $amount ? 'check' : 'converted', 'code': '$number(' & $x & ')', 'value': $number($v), 'note': 'Text to number'} : {'status': 'open', 'note': 'A text here, a number there'})
       : $b.type = 'string' and $type($v) in ['number', 'boolean'] ? {'status': $amount ? 'check' : 'converted', 'code': '$string(' & $x & ')', 'value': $string($v), 'note': ($type($v) = 'number' ? 'Number' : 'Yes or no') & ' to text'}
       : $b.type = 'boolean' and $type($v) != 'boolean' ? {'status': 'open', 'note': 'Yes or no there, something else here'}
       : $amount and $not($centsA) ? {'status': 'check', 'code': $x, 'value': $v, 'note': 'Neither side says in which unit the amount is'}

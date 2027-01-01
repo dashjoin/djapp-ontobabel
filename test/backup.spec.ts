@@ -101,9 +101,9 @@ test('what is deleted in git is removed, but nothing unsaved', async ({ dj }) =>
   await dj.login();
   const w = word(dj);
   const a = await testSource(dj, 'a', w, ['alpha']);
-  const b = await testSource(dj, 'b', w, ['alpha']);
-  const c = await testSource(dj, 'c', w, ['alpha']);
-  const d = await testSource(dj, 'd', w, ['alpha']);
+  const b = await testSource(dj, 'b', w, ['beta']);
+  const c = await testSource(dj, 'c', w, ['gamma']);
+  const d = await testSource(dj, 'd', w, ['delta']);
   const sources = [a, b, c, d].map(sourceOf);
   const add = (x: string, y: string) => call(dj, 'link', { table: 'class_link', a: x, b: y });
   const deleteFile = (table: string, id: string) => dj.expression(`$delete('config', '${table}', '${id}')`);
@@ -150,7 +150,7 @@ test('a broken address does not stop the restore', async ({ dj }) => {
   await dj.login();
   const w = word(dj);
   const a = await testSource(dj, 'a', w, ['alpha']);
-  const b = await testSource(dj, 'b', w, ['alpha']);
+  const b = await testSource(dj, 'b', w, ['beta']);
   const sources = [a, b].map(sourceOf);
   await call(dj, 'link', { table: 'class_link', a, b });
   await call(dj, 'save-decisions', { sources });

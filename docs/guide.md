@@ -114,7 +114,7 @@ Open **Review** or a class page, select rows and click a button (role `admin`).
 
 "Same as" passes along: if A is the same as B and B the same as C, all three are one group. So one wrong link can join two groups. The column **effect** warns if an approval would join two groups that have approved links already.
 
-If a link is missing, add it by hand at the end of a class page.
+If a link is missing, add it by hand at the end of a class page. Like **Approve**, this also approves the properties with the same name.
 
 ## Translating data
 
