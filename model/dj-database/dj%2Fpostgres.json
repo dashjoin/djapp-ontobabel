@@ -15,7 +15,42 @@
                     "displayWith": "fk"
                 }
             },
-            "dj-label": "${title}"
+            "dj-label": "${title}",
+            "instanceLayout": {
+                "widget": "page",
+                "frame": {
+                    "title": "${value.title}"
+                },
+                "children": [
+                    {
+                        "widget": "markdown",
+                        "markdown-pointer": "markdown-2.md"
+                    },
+                    {
+                        "widget": "display",
+                        "display": "{'format': value.format, 'standing': value.standing, 'version': value.version, 'license': value.license, 'loaded': value.loaded_at, 'original': {'href': value.url, 'label': 'Open the published file'}}",
+                        "schema": {
+                            "properties": {
+                                "loaded": {
+                                    "format": "date-time"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Structures",
+                        "columns": [
+                            "concept",
+                            "structure",
+                            "kind",
+                            "fields",
+                            "description"
+                        ],
+                        "expression": "( $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} }; $query('postgres', 'source-structures', {'source': value.id}).{'structure': $link('structure', id, name), 'concept': concept, 'kind': kind, 'fields': fields, 'description': description} )"
+                    }
+                ]
+            }
         },
         "structure": {
             "properties": {
@@ -24,7 +59,35 @@
                     "displayWith": "fk"
                 }
             },
-            "dj-label": "${name}"
+            "dj-label": "${name}",
+            "instanceLayout": {
+                "widget": "page",
+                "frame": {
+                    "title": "${value.name}"
+                },
+                "children": [
+                    {
+                        "widget": "markdown",
+                        "markdown-pointer": "markdown-1.md"
+                    },
+                    {
+                        "widget": "display",
+                        "display": "{'source': {'href': '/resource/postgres/source/' & value.source, 'label': $read('postgres', 'source', value.source).title}, 'kind': value.kind, 'id': value.id}"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Fields",
+                        "columns": [
+                            "field",
+                            "meaning",
+                            "type",
+                            "required",
+                            "description"
+                        ],
+                        "expression": "$query('postgres', 'structure-fields', {'structure': value.id}).{'field': field, 'meaning': meaning, 'type': type, 'required': required, 'description': description}"
+                    }
+                ]
+            }
         },
         "structure_link": {
             "properties": {
@@ -111,16 +174,18 @@
                     {
                         "widget": "table",
                         "title": "Perspectives",
-                        "expression": "( $r := $query('postgres', 'perspectives', {'concept': value.id}); $distinct($r.meaning).( $m := $; $merge([{'meaning': $m}, $r[meaning = $m].{source: fields ? fields : '-'}]) ) )"
+                        "expression-pointer": "expression.jsonata"
                     },
                     {
                         "widget": "table",
                         "title": "Structures",
-                        "expression": "$query('postgres', 'structure-matches', {'concept': value.id})",
                         "schema": {
                             "properties": {
                                 "match_id": {
                                     "hidden": true
+                                },
+                                "reviewed_by": {
+                                    "title": "reviewed by"
                                 }
                             }
                         },
@@ -129,16 +194,28 @@
                             "Reject": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'rejected'}); $refresh())",
                             "False friend": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'false friend'}); $refresh())",
                             "Reset": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'suggested'}); $refresh())"
-                        }
+                        },
+                        "columns": [
+                            "status",
+                            "structure",
+                            "score",
+                            "reason",
+                            "reviewed_by",
+                            "source",
+                            "match_id"
+                        ],
+                        "expression-pointer": "expression-1.jsonata"
                     },
                     {
                         "widget": "table",
                         "title": "Fields",
-                        "expression": "$query('postgres', 'field-matches', {'concept': value.id})",
                         "schema": {
                             "properties": {
                                 "match_id": {
                                     "hidden": true
+                                },
+                                "found_by": {
+                                    "title": "found by"
                                 }
                             }
                         },
@@ -147,9 +224,21 @@
                             "Reject": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'rejected'}); $refresh())",
                             "False friend": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'false friend'}); $refresh())",
                             "Reset": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'suggested'}); $refresh())"
-                        }
+                        },
+                        "columns": [
+                            "status",
+                            "meaning",
+                            "field",
+                            "found_by",
+                            "description",
+                            "match_id"
+                        ],
+                        "expression-pointer": "expression-2.jsonata"
                     }
-                ]
+                ],
+                "frame": {
+                    "title": "${value.name}"
+                }
             }
         }
     }

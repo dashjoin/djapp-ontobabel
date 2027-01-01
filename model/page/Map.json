@@ -4,36 +4,35 @@
         "widget": "page",
         "children": [
             {
-                "widget": "markdown",
-                "markdown": "# OntoBabel\n**One domain, many languages.** Every system already has an ontology. This map shows how they fit together, whether they are written as an API or as an ontology."
+                "widget": "html",
+                "html-pointer": "hero.html",
+                "context": "{'sources': $count($all('postgres', 'source')), 'formats': $count($distinct($all('postgres', 'source').format)), 'structures': $sum($query('postgres', 'source-stats').structures), 'fields': $sum($query('postgres', 'source-stats').fields)}"
             },
             {
                 "widget": "table",
                 "title": "The map: concepts and where they occur",
-                "expression": "( $r := $query('postgres', 'map'); $distinct($r.concept).( $c := $; $merge([{'concept': $c}, $r[concept = $c].{source: confirmed > 0 ? $string(confirmed) & ' confirmed' : suggested > 0 ? $string(suggested) & ' suggested' : 'no match'}]) ) )"
+                "expression-pointer": "map.jsonata"
             },
             {
                 "widget": "table",
                 "title": "Address: one meaning, many names",
-                "expression": "( $r := $query('postgres', 'perspectives', {'concept': 'address'}); $distinct($r.meaning).( $m := $; $merge([{'meaning': $m}, $r[meaning = $m].{source: fields ? fields : '-'}]) ) )"
+                "expression-pointer": "address.jsonata"
             },
             {
                 "widget": "markdown",
-                "markdown": "A **?** marks a suggestion that nobody has confirmed yet. *No match* and **-** mean that nothing was found in the loaded sources. [Open Address](/postgres/concept/address) to review the matches."
+                "markdown": "**✓** was confirmed by a person, **?** is a suggestion that nobody has confirmed yet. *No match* and **-** mean that nothing was found in the loaded sources. [Open Address](/resource/postgres/concept/address) to review the matches."
             },
             {
                 "widget": "table",
                 "title": "Sources",
-                "database": "postgres",
-                "table": "source",
-                "columns": [
-                    "title",
-                    "format",
-                    "standing",
-                    "version",
-                    "license",
-                    "loaded_at"
-                ]
+                "expression-pointer": "sources.jsonata",
+                "schema": {
+                    "properties": {
+                        "loaded": {
+                            "format": "date-time"
+                        }
+                    }
+                }
             }
         ]
     }

@@ -1,0 +1,5 @@
+(
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $query('postgres', 'structure-matches', {'concept': value.id}).{'match_id': match_id, 'structure': $link('structure', $lookup($, 'structure.id'), $lookup($, 'structure.id')),
+    'source': $link('source', $lookup($, 'source.id'), $lookup($, 'source.id')), 'status': status, 'score': score, 'reason': reason, 'reviewed_by': reviewed_by}
+)

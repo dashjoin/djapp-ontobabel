@@ -1,0 +1,5 @@
+(
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $query('postgres', 'source-stats').{'title': $link('source', id, title), 'format': format, 'standing': standing, 'version': version,
+    'structures': structures, 'fields': fields, 'license': license, 'loaded': loaded}
+)

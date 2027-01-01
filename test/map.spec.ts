@@ -11,7 +11,7 @@ test('the map shows Address for every source', async ({ dj, page }) => {
   const rows = await dj.query('postgres', 'map');
   expect(rows.length).toBeGreaterThan(0);
   for (const r of rows.filter((r) => r.concept === 'Address')) {
-    const text = r.confirmed > 0 ? `${r.confirmed} confirmed` : r.suggested > 0 ? `${r.suggested} suggested` : 'no match';
+    const text = r.confirmed > 0 ? `✓ ${r.confirmed} confirmed` : r.suggested > 0 ? `? ${r.suggested} suggested` : 'no match';
     await expect(map.locator('tbody tr', { hasText: 'Address' }).locator(`td[data-column="${r.source}"]`)).toHaveText(text);
   }
   await expect(page.locator('[role="alert"]')).toHaveCount(0);
@@ -57,8 +57,39 @@ test('a cell goes from no match to suggested to confirmed', async ({ dj, page })
   await expect(cell()).toHaveText('no match');
   await dj.expression("$call('suggest-matches')");
   await page.reload();
-  await expect(cell()).toHaveText('2 suggested');
+  await expect(cell()).toHaveText('? 2 suggested');
   await dj.expression(`$call('review', {'table': 'structure_match', 'ids': ['${t.structureMatch(t.structures[0])}'], 'status': 'confirmed'})`);
   await page.reload();
-  await expect(cell()).toHaveText('1 confirmed');
+  await expect(cell()).toHaveText('✓ 1 confirmed');
+});
+
+test('a name on the map leads to its structure, and from there to its source', async ({ dj, page }) => {
+  const failed = failedCalls(page);
+  await dj.login();
+  await dj.goPage('Map');
+  await dj.widget('Address: one meaning, many names').getByRole('link', { name: /^admin_area_2/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'address_portable', exact: true })).toBeVisible();
+  const row = dj.widget('Fields').locator('tbody tr').filter({ has: page.locator('td[data-column="field"]').getByText('postal_code', { exact: true }) });
+  await expect(row.locator('td[data-column="meaning"]')).toContainText('postal code');
+
+  await page.getByRole('link', { name: /^PayPal (Orders|Invoicing)$/ }).first().click();
+  await expect(page.getByRole('heading', { name: /^PayPal (Orders|Invoicing)$/ })).toBeVisible();
+  // the structures on the map come first
+  await expect(dj.widget('Structures').locator('tbody tr').first().locator('td[data-column="concept"]')).toContainText('Address');
+  await expect(page.locator('[role="alert"]')).toHaveCount(0);
+  expect(failed).toEqual([]);
+});
+
+test('every menu entry opens a page without errors', async ({ dj, page }) => {
+  const failed = failedCalls(page);
+  await dj.login();
+  const entries = await dj.expression("($m := $read('config', 'widget', 'dj-sidenav').layout.expression ~> $eval; [$m.href, $m.children.href])");
+  expect(entries).toContain('/page/Map');
+  expect(entries).toContain('/resource/postgres/concept/address');
+  for (const href of entries) {
+    await page.goto(new URL(href, process.env.DJ_URL).toString());
+    await expect(page.locator('section[data-widget="table"] tbody tr').first(), href).toBeVisible();
+    await expect(page.locator('[role="alert"]'), href).toHaveCount(0);
+  }
+  expect(failed).toEqual([]);
 });

@@ -1,0 +1,9 @@
+{
+    "ID": "dj-frame",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "tabTitle": "${title} · OntoBabel"
+        }
+    }
+}

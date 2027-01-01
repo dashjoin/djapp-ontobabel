@@ -1,0 +1,15 @@
+{
+    "ID": "structure-fields",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "arguments": {
+        "structure": {
+            "type": "string",
+            "sample": "stripe:address"
+        }
+    },
+    "query-pointer": "query.sql"
+}

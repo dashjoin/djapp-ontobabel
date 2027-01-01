@@ -1,0 +1,14 @@
+(
+  /* one row per concept, one column per source; every cell leads to the concept */
+  $link := function($table, $id, $label) { {'href': '/resource/postgres/' & $table & '/' & $encodeUrlComponent($id), 'label': $label} };
+  $r := $query('postgres', 'map');
+  $distinct($r.concept_id).(
+    $c := $;
+    $rows := $r[concept_id = $c];
+    $merge([
+      {'concept': $link('concept', $c, $rows[0].concept)},
+      $rows.{source: confirmed > 0 ? $link('concept', $c, '✓ ' & confirmed & ' confirmed')
+        : suggested > 0 ? $link('concept', $c, '? ' & suggested & ' suggested') : 'no match'}
+    ])
+  )
+)

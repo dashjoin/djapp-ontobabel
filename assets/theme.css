@@ -1,0 +1,40 @@
+/* OntoBabel: deep teal with an amber accent */
+:root {
+  --primary: #0f5c63;
+  --primary-foreground: #ffffff;
+  --ring: #0f5c63;
+  --accent: #e3f0f0;
+  --accent-foreground: #0b3f44;
+  --background: #f6f9f9;
+  --card: #ffffff;
+  --sidebar: #ffffff;
+  --border: #d5e1e1;
+  --chart-1: #0f5c63;
+  --chart-2: #e0962a;
+  --radius: 8px;
+}
+[data-slot=app-header] { background: #0b3f44; color: #ffffff; }
+[data-slot=app-header] [data-widget=logo], [data-slot=app-header] [data-widget=logo] * { color: inherit; }
+[data-slot=table] a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #9cc4c6; }
+[data-slot=table] a:hover { text-decoration-color: currentColor; }
+/* what a row is about */
+[data-widget=table] td[data-column=concept], [data-widget=table] td[data-column=meaning] { font-weight: 600; }
+
+/* the head of the map: the floors of a tower, each in its own length */
+.ob-hero {
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 2rem 2.25rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Cg stroke='%23ffffff' stroke-opacity='.16' stroke-width='14' stroke-linecap='round'%3E%3Cpath d='M20 205h280M50 170h220M78 135h164M104 100h112M130 65h60'/%3E%3C/g%3E%3Ccircle cx='160' cy='28' r='10' fill='%23ffb84d'/%3E%3C/svg%3E") right 2rem bottom / auto 88% no-repeat,
+    #0b3f44;
+}
+.ob-hero h1 { font-size: 2.25rem; line-height: 1.1; font-weight: 700; margin: 0; }
+.ob-hero p { max-width: 36rem; margin: .5rem 0 0; line-height: 1.5; }
+.ob-hero .ob-tagline { color: #ffc872; font-size: 1.15rem; font-weight: 600; }
+.ob-hero dl { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; margin: 1.5rem 0 0; }
+.ob-hero dl > div { display: flex; flex-direction: column-reverse; }
+.ob-hero dt { font-size: .875rem; color: #cfe3e4; }
+.ob-hero dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+@media (max-width: 1099px) { .ob-hero { background: #0b3f44; } }
+@media (max-width: 767px) { .ob-hero { padding: 1.5rem; } .ob-hero dl { gap: 1rem 1.5rem; } }
