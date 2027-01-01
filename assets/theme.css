@@ -123,6 +123,27 @@ body { letter-spacing: .01071em; }
 @media (max-width: 1299px) { .ob-hero { min-height: 0; background: var(--ob-dots), var(--ob-navy), #0c2531; } }
 @media (max-width: 767px) { .ob-hero { padding: 1.5rem; } .ob-hero dl { gap: 1rem 1.5rem; } }
 
+/* the start page below its head */
+.ob-home { display: grid; gap: 2rem; padding-top: 1rem; }
+.ob-home h2 { font-size: 1.35rem; font-weight: 700; margin: 0 0 .75rem; }
+.ob-example { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 0 0 1rem; }
+.ob-example span { display: flex; flex-direction: column; background: var(--secondary); color: var(--secondary-foreground); border-radius: var(--radius); padding: .4rem .8rem; }
+.ob-example small { font-size: .75rem; }
+.ob-example code { font-weight: 600; }
+.ob-example a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.ob-steps, .ob-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); margin: 0; padding: 0; }
+.ob-steps { list-style: none; counter-reset: step; }
+.ob-steps li { counter-increment: step; line-height: 1.5; }
+.ob-steps strong { display: block; font-size: 1.05rem; }
+.ob-steps strong::before { content: counter(step) ". "; color: var(--primary); }
+.ob-cards a { display: flex; flex-direction: column; gap: .35rem; background: var(--card); color: var(--foreground); border-radius: var(--radius); box-shadow: var(--shadow-1); padding: 1.1rem 1.25rem; text-decoration: none; line-height: 1.5; }
+.ob-cards a:hover { box-shadow: var(--shadow-4); }
+.ob-cards a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ob-cards strong { font-size: 1.05rem; }
+.ob-cards span { color: var(--muted-foreground); flex: 1; }
+.ob-cards em { color: var(--primary); font-style: normal; font-weight: 500; }
+.ob-cards em::after { content: " \2192"; }
+
 .ob-login { background: url(/assets/images/graph.svg) right 3% center / min(58rem, 54vw) auto no-repeat, var(--ob-dots), var(--ob-navy), #0c2531; }
 @media (max-width: 899px) { .ob-login { background: var(--ob-dots), var(--ob-navy), #0c2531; } }
 .ob-login-wrap { width: 100%; max-width: 76rem; margin: 0 auto; }

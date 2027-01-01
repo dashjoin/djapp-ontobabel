@@ -1,4 +1,5 @@
 [
+  {'text': 'Home', 'icon': 'home', 'href': '/page/Home'},
   {'text': 'Groups', 'icon': 'workspaces', 'href': '/page/Groups'},
   {'text': 'Translate', 'icon': 'translate', 'href': '/page/Translate'},
   {'text': 'Network', 'icon': 'hub', 'href': '/page/Network'},

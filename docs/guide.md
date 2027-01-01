@@ -61,13 +61,14 @@ curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Typ
   -d "{\"expression\": \"\$call('restore-decisions')\"}" "$DASHJOIN_BASE_URL/rest/expression"
 ```
 
-Open <http://localhost:8080/page/Groups>. A **?** marks names that come from links nobody has approved yet.
+Open <http://localhost:8080/page/Home> for an overview, or <http://localhost:8080/page/Groups> for the result. A **?** marks names that come from links nobody has approved yet.
 
 ## Pages
 
 | Page | Content |
 |---|---|
-| **Groups** (start) | One row per group: its hub, other names, number of sources, links to review |
+| **Home** (start) | What the app does, with links to the other pages |
+| **Groups** | One row per group: its hub, other names, number of sources, links to review |
 | **Network** | Sources as circles, with lines as thick as the number of links |
 | **Class** | One row per property with all its other names, a comparison with classes you choose, and the links |
 | **Translate** | A record of one system in the form of another, with the gaps |

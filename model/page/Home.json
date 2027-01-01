@@ -1,0 +1,27 @@
+{
+    "ID": "Home",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "title": "Home"
+        },
+        "children": [
+            {
+                "widget": "html",
+                "html-pointer": "hero.html",
+                "context": "$query('postgres', 'stats')"
+            },
+            {
+                "widget": "html",
+                "html-pointer": "features.html"
+            },
+            {
+                "widget": "html",
+                "html-pointer": "admin.html",
+                "roles": [
+                    "admin"
+                ]
+            }
+        ]
+    }
+}

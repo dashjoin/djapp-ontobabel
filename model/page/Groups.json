@@ -7,9 +7,8 @@
         },
         "children": [
             {
-                "widget": "html",
-                "html-pointer": "hero.html",
-                "context": "$query('postgres', 'stats')"
+                "widget": "markdown",
+                "markdown": "# Groups\nFind a class and see what others call it. Click a group for its properties under all their names."
             },
             {
                 "widget": "table",

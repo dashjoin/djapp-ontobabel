@@ -3,7 +3,27 @@ import { call, db, failedCalls, link, removeTestSources, rows, statusOf, testSou
 
 test.afterEach(async ({ dj }) => removeTestSources(dj));
 
-test('the start page leads from a group to the class and to its other names', async ({ dj, page }) => {
+test('the homepage explains the app and links to every feature', async ({ dj, page }) => {
+  const failed = failedCalls(page);
+  await dj.login();
+  expect((await dj.read('config', 'dj-config', 'homepage')).string).toBe('/page/Home');
+  await dj.goPage('Home');
+  await expect(page.locator('.ob-hero')).toContainText(String((await rows(dj, 'stats'))[0].sources));
+  for (const title of ['How it works', 'What you can do', 'For admins']) await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  /* everything in the menu can be reached from here */
+  const menu: string[] = await dj.expression("($m := $read('config', 'widget', 'dj-sidenav').layout.expression ~> $eval; [$m.href, $m.children.href])");
+  const links = await page.locator('.ob-cards a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  for (const href of menu.filter((h) => h !== '/page/Home')) expect(links).toContain(href);
+  await page.getByRole('link', { name: 'See the whole address' }).click();
+  await expect(dj.widget('Properties').locator('tbody tr', { hasText: 'admin_area_2' }).first()).toBeVisible();
+  await page.goBack();
+  await page.getByRole('link', { name: /^Look up other names/ }).click();
+  await expect(dj.widget('What is it called elsewhere?').locator('tbody tr').first()).toBeVisible();
+  await expect(page.locator('[role="alert"]')).toHaveCount(0);
+  expect(failed).toEqual([]);
+});
+
+test('the groups page leads from a group to the class and to its other names', async ({ dj, page }) => {
   const failed = failedCalls(page);
   await dj.login();
   await dj.goPage('Groups');
@@ -71,7 +91,7 @@ test('every menu entry opens a page without errors', async ({ dj, page }) => {
   expect(entries).toContain('/page/Groups');
   for (const href of entries) {
     await page.goto(new URL(href, process.env.DJ_URL).toString());
-    const content = href === '/page/Backup' ? dj.widget('Sources and decisions') : href === '/page/Translate' ? page.getByTestId('fields').locator('tbody tr').first() : page.locator('section[data-widget="table"] tbody tr').first();
+    const content = href === '/page/Home' ? page.locator('.ob-cards a').first() : href === '/page/Backup' ? dj.widget('Sources and decisions') : href === '/page/Translate' ? page.getByTestId('fields').locator('tbody tr').first() : page.locator('section[data-widget="table"] tbody tr').first();
     await expect(content, href).toBeVisible();
     await expect(page.locator('[role="alert"]'), href).toHaveCount(0);
   }
