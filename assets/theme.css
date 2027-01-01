@@ -1,21 +1,95 @@
-/* OntoBabel: deep teal with an amber accent */
+/*
+ * OntoBabel: the Dashjoin colors. An app's theme replaces the platform's, so parts 1 and 2 are a copy of the platform's default.
+ * Part 3 is the app's own: table columns, the head of the start page and the login page.
+ */
+
+/* ---------------------------------------------------------------- 1. tokens */
+
+/* Dashjoin brand: Dashjoin Blue #00A1EF (the logo) for accents and focus, the deeper #0075AD
+   for buttons, links and the app bar (white text on #00A1EF fails WCAG AA, on #0075AD it passes),
+   navy #0C2531 for text. Brand guide: internal-skills, skills/style-guide */
 :root {
-  --primary: #0f5c63;
+  --primary: #0075AD;
   --primary-foreground: #ffffff;
-  --ring: #0f5c63;
-  --accent: #e3f0f0;
-  --accent-foreground: #0b3f44;
-  --background: #f6f9f9;
+  --ring: #00A1EF;
+  --background: #F5F8FA;
   --card: #ffffff;
+  --popover: #ffffff;
   --sidebar: #ffffff;
-  --border: #d5e1e1;
-  --chart-1: #0f5c63;
-  --chart-2: #e0962a;
-  --radius: 8px;
+  --foreground: #0C2531;
+  --muted: #EEF3F6;
+  --muted-foreground: #52656F;
+  --accent: rgba(0,161,239,0.08);
+  --accent-foreground: #0C2531;
+  --secondary: #E5F6FE;
+  --secondary-foreground: #00527A;
+  --border: rgba(12,37,49,0.12);
+  --input: rgba(12,37,49,0.23);
+  --destructive: #D32F2F;
+  --chart-1: #00A1EF;
+  --chart-2: #E8810C;
+  --chart-3: #14A37F;
+  --chart-4: #7A5AF8;
+  --chart-5: #D6457A;
+  --radius: 4px;
+  --dj-font: Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
-[data-slot=app-header] { background: #0b3f44; color: #ffffff; }
+
+:root.dark {
+  --primary: #00A1EF;
+  --primary-foreground: #06141B;
+  --ring: #00A1EF;
+  --background: #0B1419;
+  --card: #131E25;
+  --popover: #131E25;
+  --sidebar: #131E25;
+  --foreground: #E6EEF2;
+  --muted: #1A2730;
+  --muted-foreground: #9AAEB9;
+  --accent: rgba(0,161,239,0.16);
+  --accent-foreground: #E6EEF2;
+  --secondary: #16303D;
+  --secondary-foreground: #B8E8FF;
+  --border: rgba(255,255,255,0.12);
+  --input: rgba(255,255,255,0.23);
+  --destructive: #F4675C;
+  --chart-1: #00A1EF;
+  --chart-2: #DB7A22;
+  --chart-3: #1FA884;
+  --chart-4: #9C86FA;
+  --chart-5: #E2588F;
+}
+
+/* ---------------------------------------------------------------- 2. components */
+
+:root { --shadow-1: 0 2px 1px -1px rgba(0,0,0,.2), 0 1px 1px 0 rgba(0,0,0,.14), 0 1px 3px 0 rgba(0,0,0,.12);
+        --shadow-2: 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12);
+        --shadow-4: 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12); }
+body { letter-spacing: .01071em; }
+[data-slot=button] { text-transform: uppercase; letter-spacing: .02857em; font-weight: 500; }
+[data-slot=button][data-variant=default] { box-shadow: var(--shadow-2); }
+[data-slot=button][data-variant=default]:hover { box-shadow: var(--shadow-4); }
+[data-slot=button][data-variant=ghost] { text-transform: none; }
+[data-slot=card] { border: 0; border-radius: var(--radius); box-shadow: var(--shadow-1); }
+[data-slot=input], [data-slot=select], [data-slot=textarea] { border-color: var(--input); box-shadow: none; }
+[data-slot=input]:focus, [data-slot=select]:focus, [data-slot=textarea]:focus { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+[data-slot=app-header] { background: var(--primary); color: var(--primary-foreground); border: 0; box-shadow: var(--shadow-4); backdrop-filter: none; }
+[data-slot=app-header] [data-slot=button], [data-slot=app-header] select { color: inherit; }
+[data-slot=app-header] [data-slot=button]:hover { background: rgba(255,255,255,.12); color: inherit; }
+[data-slot=app-header] select { border-color: transparent; background: rgba(255,255,255,.15); }
+[data-slot=app-header] select option { color: initial; }
+[data-slot=app-header] [data-slot=app-user] { color: inherit; opacity: .85; }
+[data-slot=app-header] [data-slot=input] { background: rgba(255,255,255,.15); border-color: transparent; color: inherit; }
+[data-slot=app-header] [data-slot=input]:focus { background: rgba(255,255,255,.25); border-color: transparent; box-shadow: none; }
+[data-slot=app-header] [data-slot=input]::placeholder { color: rgba(255,255,255,.7); }
+[data-slot=app-sidebar] { border-right: 0; box-shadow: var(--shadow-1); }
+.dark [data-slot=app-header] { background: var(--card); color: var(--foreground); }
+.dark [data-slot=input], .dark [data-slot=select], .dark [data-slot=textarea] { border-color: rgba(255,255,255,.23); }
+
+/* ---------------------------------------------------------------- 3. OntoBabel */
+
 [data-slot=app-header] [data-widget=logo], [data-slot=app-header] [data-widget=logo] * { color: inherit; }
-[data-slot=table] a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #9cc4c6; }
+[data-slot=table] a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--primary) 40%, transparent); }
 [data-slot=table] a:hover { text-decoration-color: currentColor; }
 /* what a row is about */
 [data-widget=table] td[data-column=group], [data-widget=table] td[data-column=class], [data-widget=table] td[data-column=property] { font-weight: 600; }
@@ -23,21 +97,44 @@
 [data-widget=table] td[data-column="also called"], [data-widget=table] td[data-column="also called"] * { white-space: normal; overflow: visible; max-width: none; }
 [data-widget=table] td[data-column="also called"] { min-width: 22rem; }
 
-/* the head of the start page: the floors of a tower, each in its own length */
+/* the graph of names (assets/images/graph.svg) on Dashjoin navy: head of the start page and login page */
+:root {
+  --ob-dots: radial-gradient(circle, rgb(127 180 209 / .16) 1.1px, transparent 1.3px) 0 0 / 22px 22px;
+  --ob-navy: radial-gradient(ellipse at 78% 45%, #12506f 0%, #0c3144 45%, #0c2531 85%);
+}
 .ob-hero {
   color: #ffffff;
-  border-radius: 12px;
+  border-radius: var(--radius);
+  min-height: 20rem;
   padding: 2rem 2.25rem;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220'%3E%3Cg stroke='%23ffffff' stroke-opacity='.16' stroke-width='14' stroke-linecap='round'%3E%3Cpath d='M20 205h280M50 170h220M78 135h164M104 100h112M130 65h60'/%3E%3C/g%3E%3Ccircle cx='160' cy='28' r='10' fill='%23ffb84d'/%3E%3C/svg%3E") right 2rem bottom / auto 88% no-repeat,
-    #0b3f44;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: url(/assets/images/graph.svg) right 1.5rem center / auto 92% no-repeat, var(--ob-dots), var(--ob-navy), #0c2531;
 }
 .ob-hero h1 { font-size: 2.25rem; line-height: 1.1; font-weight: 700; margin: 0; }
-.ob-hero p { max-width: 36rem; margin: .5rem 0 0; line-height: 1.5; }
-.ob-hero .ob-tagline { color: #ffc872; font-size: 1.15rem; font-weight: 600; }
-.ob-hero dl { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; margin: 1.5rem 0 0; }
+.ob-hero p { max-width: 31rem; margin: .5rem 0 0; line-height: 1.5; }
+.ob-hero .ob-tagline { color: #ffb35c; font-size: 1.15rem; font-weight: 600; }
+.ob-hero dl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: 1.5rem 0 0; max-width: 34rem; }
 .ob-hero dl > div { display: flex; flex-direction: column-reverse; }
-.ob-hero dt { font-size: .875rem; color: #cfe3e4; }
+.ob-hero dt { font-size: .875rem; color: #b9d6e4; }
 .ob-hero dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
-@media (max-width: 1099px) { .ob-hero { background: #0b3f44; } }
+/* no room for the graph next to the text: dots only */
+@media (max-width: 1299px) { .ob-hero { min-height: 0; background: var(--ob-dots), var(--ob-navy), #0c2531; } }
 @media (max-width: 767px) { .ob-hero { padding: 1.5rem; } .ob-hero dl { gap: 1rem 1.5rem; } }
+
+.ob-login { background: url(/assets/images/graph.svg) right 3% center / min(58rem, 54vw) auto no-repeat, var(--ob-dots), var(--ob-navy), #0c2531; }
+@media (max-width: 899px) { .ob-login { background: var(--ob-dots), var(--ob-navy), #0c2531; } }
+.ob-login-wrap { width: 100%; max-width: 76rem; margin: 0 auto; }
+/* text and form on the left, so that the graph shows on the right */
+@media (min-width: 900px) { .ob-login-text, .ob-login-card { max-width: 27rem; } }
+.ob-login-text, .ob-login-text * { color: #ffffff; }
+.ob-login-text h1 { font-size: 2.75rem; line-height: 1.05; letter-spacing: -.02em; }
+.ob-login-text h1::after { content: ""; display: block; width: 3rem; height: 3px; margin-top: .75rem; border-radius: 2px; background: #e8810c; }
+.ob-login-text strong { color: #ffb35c; font-size: 1.15rem; }
+.ob-login-text img { width: 3.5rem; height: 3.5rem; }
+.ob-login-card { background: var(--card); color: var(--foreground); border-radius: 12px; padding: 1.5rem; box-shadow: 0 25px 50px -12px rgb(0 0 0 / .5); }
+.ob-login-card [data-slot=card] { box-shadow: none; padding: 0; }
+.ob-login-card [data-slot=card-content] { padding: 0; }
+.ob-powered-by, .ob-powered-by * { font-size: .75rem; }
+.ob-powered-by a { color: #ffffff; text-decoration: underline; }

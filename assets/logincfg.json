@@ -1,0 +1,92 @@
+{
+  "signInTabText": "OntoBabel",
+  "defaultLocale": "en",
+  "locales": [
+    "en",
+    "de"
+  ],
+  "favicon": "/assets/images/favicon.svg",
+  "layout": {
+    "widget": "page",
+    "class": "ob-login flex min-h-svh flex-col justify-center p-4 md:p-6",
+    "children": [
+      {
+        "widget": "container",
+        "class": "ob-login-wrap",
+        "children": [
+          {
+            "widget": "container",
+            "children": [
+              {
+                "widget": "markdown",
+                "class": "ob-login-text",
+                "markdown": "loginHero"
+              },
+              {
+                "widget": "container",
+                "class": "ob-login-card",
+                "children": [
+                  {
+                    "widget": "toolbar",
+                    "children": [
+                      {
+                        "widget": "spacer"
+                      },
+                      {
+                        "widget": "locale-switch"
+                      }
+                    ]
+                  },
+                  {
+                    "widget": "button",
+                    "title": "dj.signInToContinue",
+                    "text": "dj.signIn",
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "username",
+                        "password"
+                      ],
+                      "properties": {
+                        "username": {
+                          "type": "string",
+                          "title": "dj.user",
+                          "autocomplete": "username",
+                          "autofocus": true,
+                          "class": "col-span-12"
+                        },
+                        "password": {
+                          "type": "string",
+                          "title": "dj.password",
+                          "writeOnly": true,
+                          "autocomplete": "current-password",
+                          "class": "col-span-12"
+                        }
+                      }
+                    },
+                    "onClick": "$login(form.username, form.password)"
+                  }
+                ]
+              },
+              {
+                "widget": "markdown",
+                "class": "ob-login-text ob-powered-by",
+                "markdown": "poweredBy"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "i18n": {
+    "en": {
+      "loginHero": "![OntoBabel](/assets/images/ontobabel.svg)\n\n# OntoBabel\n\n**One domain, many languages.**\n\nStripe says *city*, PayPal *admin_area_2* and schema.org *addressLocality*. OntoBabel links what means the same, directly between APIs, ontologies and devices.",
+      "poweredBy": "Built with [Dashjoin](https://dashjoin.com)"
+    },
+    "de": {
+      "loginHero": "![OntoBabel](/assets/images/ontobabel.svg)\n\n# OntoBabel\n\n**Eine Domäne, viele Sprachen.**\n\nStripe sagt *city*, PayPal *admin_area_2* und schema.org *addressLocality*. OntoBabel verknüpft, was dasselbe bedeutet, direkt zwischen APIs, Ontologien und Geräten.",
+      "poweredBy": "Erstellt mit [Dashjoin](https://dashjoin.com)"
+    }
+  }
+}

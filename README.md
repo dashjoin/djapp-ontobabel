@@ -8,7 +8,7 @@ Every system already has an ontology: an API and an OWL file each describe what 
 
 OntoBabel is a showcase for the [Dashjoin](https://dashjoin.github.io/platform/latest/) low-code platform. It is not an ontology editor, schema registry or validator.
 
-**Status:** proof of concept with 21 sources about payments, people and buildings. The idea and the open questions are in the [design](docs/ontobabel-design.md).
+**Status:** proof of concept with 26 sources about payments, people, buildings, devices and software development. The idea and the open questions are in the [design](docs/ontobabel-design.md).
 
 ## What it shows
 
@@ -40,6 +40,8 @@ Everything else comes from the published files.
 | [PayPal APIs](https://github.com/paypal/paypal-rest-api-specifications): Orders, Payments, Invoicing, Catalog Products, Disputes, Payouts | OpenAPI | Apache-2.0 |
 | [Adyen APIs](https://github.com/Adyen/adyen-openapi): Checkout, Legal Entity Management, Disputes, Transfers | OpenAPI | MIT |
 | [Square API](https://github.com/square/connect-api-specification) | OpenAPI | Apache-2.0 |
+| [GitHub REST API](https://github.com/github/rest-api-description) | OpenAPI | MIT |
+| Four LoRaWAN sensors of Adeunis, ELSYS, MClimate and Milesight, described by [Eclipse Thingweb](https://github.com/eclipse-thingweb/td-tools/tree/main/python/lorawan/examples) | W3C Thing Description | EPL-2.0 or W3C-20150513 |
 | [schema.org](https://schema.org/docs/developers.html) | RDF (JSON-LD) | see the [schema.org terms](https://schema.org/docs/terms.html) |
 | [GS1 Web Vocabulary](https://ref.gs1.org/voc/) | RDF (JSON-LD) | see [GS1](https://ref.gs1.org/voc/) |
 | [W3C vCard](https://www.w3.org/TR/vcard-rdf/) | RDF (JSON-LD) | see [W3C copyright](https://www.w3.org/copyright/) |
@@ -109,7 +111,7 @@ Open **Sources**, enter the web address of the file and click **Add** (role `adm
 |---|---|
 | OpenAPI, JSON Schema | Named schemas and their properties, as JSON or YAML. Nested objects become dotted names |
 | RDFS, OWL, SHACL | Classes and properties, as JSON-LD. A file with several ontologies becomes several sources |
-| W3C Thing Descriptions and Thing Models | The thing as a class, with its properties, actions and events |
+| W3C Thing Descriptions and Thing Models | The thing as a class, with its properties, actions and events. If the file names the manufacturer (`schema:manufacturer`), that is the publisher |
 | SHACL application profiles | The classes a profile describes and their properties, as JSON-LD, e.g. the EU Core Vocabularies |
 
 An ontology needs to say which class a property belongs to, with a domain, schema.org's `domainIncludes`, an OWL restriction or a SHACL property shape. Properties without a class are not loaded. In vCard that applies to most of them, such as `hasEmail`; its Address is complete.
@@ -180,7 +182,7 @@ To check the configuration for errors, run `$djLint()` as an expression on the p
 
 | Folder | Content |
 |---|---|
-| `assets` | logo and theme |
+| `assets` | logo, theme and login page |
 | `docs` | design |
 | `model` | the app: database, functions, queries, pages, menu, saved sources and decisions |
 | `test` | app tests |

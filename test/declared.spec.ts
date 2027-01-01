@@ -53,6 +53,17 @@ test('a Thing Description is linked to the classes it names', async ({ dj }) => 
   expect(names).toEqual(expect.arrayContaining([['temp', 'number'], ['reset', 'action'], ['hot', 'event']]));
 });
 
+test('real devices are linked to Brick, and their readings to each other', async ({ dj }) => {
+  await dj.login();
+  const pir = 'mclimate-pir-mini:MClimate_PIR_mini', elsys = 'elsys-ers-display-co2-lite:ELSYS_ERS_Display_CO2_Lite';
+  expect(await statusOf(dj, 'class_link', link(pir, 'brick:Sensor_Equipment'))).toBe('declared');
+  expect(await statusOf(dj, 'class_link', link(elsys, 'brick:Sensor_Equipment'))).toBe('declared');
+  // the maker is the publisher, not the host of the file
+  expect((await dj.read(db, 'source', 'mclimate-pir-mini')).publisher).toBe('mclimate');
+  // vdd is described as battery voltage
+  expect(await statusOf(dj, 'property_link', link(`${elsys}:vdd`, `${pir}:batteryVoltage`))).toBeDefined();
+});
+
 test('a declared link appears once the other source is loaded', async ({ dj }) => {
   await dj.login();
   const name = word(dj);

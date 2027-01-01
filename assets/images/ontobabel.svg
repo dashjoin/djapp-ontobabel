@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="OntoBabel">
-  <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
-    <path d="M4 27h24M7 21h18M10 15h12M13 9h6"/>
-  </g>
-  <circle cx="16" cy="4" r="2.2" fill="#ffb84d"/>
+  <path d="M16 5L10.5 15.5M16 5L21.5 15.5M10.5 15.5L21.5 15.5M10.5 15.5L5 26.5M10.5 15.5L16 26.5M21.5 15.5L16 26.5M21.5 15.5L27 26.5M5 26.5L16 26.5M16 26.5L27 26.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".75"/>
+  <g fill="#fff"><circle cx="10.5" cy="15.5" r="3"/><circle cx="21.5" cy="15.5" r="3"/><circle cx="5" cy="26.5" r="3"/><circle cx="16" cy="26.5" r="3"/><circle cx="27" cy="26.5" r="3"/></g>
+  <circle cx="16" cy="5" r="3.6" fill="#ffb35c"/>
 </svg>

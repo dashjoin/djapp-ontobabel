@@ -31,7 +31,7 @@ export default ({ React, sdk, ui }) => {
       });
     }
     /* the names must not overlap: push circles with their labels apart */
-    const half = nodes.map((n) => Math.max(30, String(n.title).length * 3.9 + 6));
+    const half = nodes.map((n) => Math.max(30, String(n.title).length * 4.2 + 8));
     for (let step = 0; step < 300; step++)
       for (let i = 0; i < at.length; i++)
         for (let j = i + 1; j < at.length; j++) {
@@ -41,6 +41,7 @@ export default ({ React, sdk, ui }) => {
           at[i].x -= sx; at[j].x += sx; at[i].y -= sy; at[j].y += sy;
           for (const k of [i, j]) { at[k].x = Math.min(W - half[k], Math.max(half[k], at[k].x)); at[k].y = Math.min(H - 45, Math.max(35, at[k].y)); }
         }
+    at.forEach((p, i) => { p.x = Math.min(W - half[i], Math.max(half[i], p.x)); }); // room for the whole name
     return new Map(nodes.map((n, i) => [n.id, at[i]]));
   }
 
