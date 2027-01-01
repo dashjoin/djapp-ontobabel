@@ -1,0 +1,31 @@
+(
+  /* Compares the decisions in the database with the saved ones in model/dj-config/decisions.jsonl (one JSON object per line).
+     A decision is a reviewed match, a decided suggestion, or a concept added from a suggestion with its relations.
+     {'backup': ...} names another file, for tests */
+  $id := backup ? backup : 'decisions';
+  $row := function($table, $r) { $merge([{'table': $table}, $sift($r, function($v, $k) { $k != '_dj_source' and $v != null })]) };
+  $suggestions := $all('postgres', 'concept_suggestion');
+  $concepts := [$suggestions[status = 'on the map'].concept];
+  $now := [
+    $suggestions.$row('concept_suggestion', $),
+    $all('postgres', 'concept')[id in $concepts].$row('concept', $),
+    $all('postgres', 'concept_relation')[concept in $concepts].$row('concept_relation', $),
+    $all('postgres', 'structure_match')[status != 'suggested'].$row('structure_match', $),
+    $all('postgres', 'field_match')[status != 'suggested'].$row('field_match', $)
+  ];
+  $file := $all('config', 'dj-config')[ID = $id];
+  $saved := [$split($file.string, '\n')[$ != ''].$parseJson($)];
+  $key := function($r) { $r.table & ' ' & $r.id };
+  /* sorted, so that git shows only what changed */
+  $lines := [$now^(table, id).$string()];
+  $savedLines := [$saved.$string()];
+  $keys := [$now.$key($)];
+  {
+    'id': $id,
+    'exists': $exists($file),
+    'lines': $lines,
+    'saved': $saved,
+    'unsaved': $count($lines[$not($ in $savedLines)]),
+    'missing': $count($saved[$not($key($) in $keys)])
+  }
+)

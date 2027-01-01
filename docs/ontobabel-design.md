@@ -337,6 +337,7 @@ Each stage ends with a clean `$djLint()` and app tests.
 - PayPal's Disputes and Payouts APIs are loaded too. The rules found PayPal's `dispute` without having been adjusted to it.
 - Values such as Address are recognised by their fields. Entities such as Refund also need a fitting name, because many structures have an amount and a status.
 - **Suggested concepts** were moved forward from stage 2 in a first version. The rule compares only structure names across publishers and shows shared field names as a hint. It finds Address, Refund, Dispute and Payout without being told, and 9 of the 10 concepts planned for stage 1 (not Money). It also suggests words with two meanings, such as "review". Naming and merging suggestions, and editing a concept, are still missing.
+- **Decisions are saved to a file** in the repository and restored on a new setup. The database remains the working copy; saving is a manual step.
 - Loaders always update; they don't skip unchanged files yet.
 - There is no `curator` role yet: only `admin` can review.
 

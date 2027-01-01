@@ -35,7 +35,7 @@ The files are downloaded when you load the data and are not part of this reposit
 
 ## Setup
 
-You need Docker, a Dashjoin platform and internet access. The app was built and tested with a development build of the platform (the version with the new UI) and PostgreSQL 19. Other versions are untested.
+You need Docker, a Dashjoin platform and internet access. The app was built with a development build of the platform (the version with the new UI) and PostgreSQL 19. These steps were also tested from scratch with the platform's Docker build 7.2.62-newui. Other versions are untested.
 
 ### 1. Start an empty database
 
@@ -72,17 +72,17 @@ DASHJOIN_PASSWORD=<password of admin>
 
 ### 4. Load the data
 
-Run the two loaders, then the matching. This takes a few seconds:
+Run the two loaders. Then restore the saved decisions, which also looks for matches. This takes a few seconds:
 
 ```bash
 set -a; . ./.env; set +a
-for f in load-openapi load-rdf suggest-matches; do
+for f in load-openapi load-rdf restore-decisions; do
   curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Type: application/json' \
     -d "{\"expression\": \"\$call('$f')\"}" "$DASHJOIN_BASE_URL/rest/expression" && echo "$f done"
 done
 ```
 
-Open <http://localhost:8080/page/Map>. All matches are suggestions at first, marked with **?**.
+Open <http://localhost:8080/page/Map>. Matches nobody has reviewed yet are suggestions, marked with **?**.
 
 ## Reviewing matches
 
@@ -97,7 +97,7 @@ Open a concept, select rows under **Structures** or **Fields** and click a butto
 
 A decision on a structure also decides on those of its fields that are still open.
 
-**Decisions are stored only in the database**, not in this repository. Loading the data again keeps them, deleting the database loses them.
+Loading the data again keeps all decisions. Deleting the database loses those you haven't [saved](#saving-decisions).
 
 ## Adding concepts
 
@@ -109,7 +109,19 @@ A decision on a structure also decides on those of its fields that are still ope
 | **Dismiss** | Hides the suggestion |
 | **Take back** | Undoes either one, unless matches of the concept have been reviewed |
 
-Concepts that share fewer field names, such as Order, have to be written by hand in [upload/init.sql](upload/init.sql). Added concepts, like all decisions, are stored only in the database.
+Concepts that share fewer field names, such as Order, have to be written by hand in [upload/init.sql](upload/init.sql). Added concepts, like all decisions, are stored in the database until you save them.
+
+## Saving decisions
+
+Reviews, added concepts and dismissed suggestions are stored in the database. The page **Backup** (role `admin`) saves them to [model/dj-config/decisions.jsonl](model/dj-config/decisions.jsonl), one decision per line. **Saving is not automatic:** save after reviewing, then commit the file.
+
+| Button | Meaning |
+|---|---|
+| **Save** | Writes all decisions to the file. Refuses if the file has decisions that the database lacks, so that a new setup can't erase them |
+| **Restore** | Brings the decisions from the file into the database. If both have a decision on the same match, the newer one counts. A decision you reset or took back after saving comes back |
+| **Save and remove** | Also removes the saved decisions that are no longer in the database, e.g. after you took back a concept |
+
+After pulling a newer file, click **Restore**. The file contains the user names of the reviewers.
 
 ## How matching works
 

@@ -88,7 +88,8 @@ test('every menu entry opens a page without errors', async ({ dj, page }) => {
   for (const c of ['address', 'refund', 'dispute', 'payout']) expect(entries).toContain(`/resource/postgres/concept/${c}`);
   for (const href of entries) {
     await page.goto(new URL(href, process.env.DJ_URL).toString());
-    await expect(page.locator('section[data-widget="table"] tbody tr').first(), href).toBeVisible();
+    const content = href === '/page/Backup' ? dj.widget('Decisions') : page.locator('section[data-widget="table"] tbody tr').first();
+    await expect(content, href).toBeVisible();
     await expect(page.locator('[role="alert"]'), href).toHaveCount(0);
   }
   expect(failed).toEqual([]);

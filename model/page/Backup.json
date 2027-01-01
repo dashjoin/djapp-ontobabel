@@ -1,0 +1,39 @@
+{
+    "ID": "Backup",
+    "layout": {
+        "widget": "page",
+        "frame": {
+            "title": "Backup"
+        },
+        "children": [
+            {
+                "widget": "markdown",
+                "markdown": "[← The map](/page/Map)\n# Backup\nReviews and added concepts are stored in the database. Save them to the file `model/dj-config/decisions.jsonl` and commit it to git, so that a new setup can restore them. The file contains the user names of the reviewers."
+            },
+            {
+                "widget": "display",
+                "title": "Decisions",
+                "card": true,
+                "display": "$call('compare-decisions').{'in the database': $count(lines), 'in the file': $count(saved), 'not saved yet': unsaved, 'only in the file': missing}"
+            },
+            {
+                "widget": "button",
+                "text": "Save",
+                "class": "md:col-span-4",
+                "onClick": "($r := $call('save-decisions'); $refresh(); $r)"
+            },
+            {
+                "widget": "button",
+                "text": "Restore",
+                "class": "md:col-span-4",
+                "onClick": "($r := $call('restore-decisions'); $refresh(); $r)"
+            },
+            {
+                "widget": "button",
+                "text": "Save and remove",
+                "class": "md:col-span-4",
+                "onClick": "$confirm('Also remove the saved decisions that are no longer in the database?') ? ($r := $call('save-decisions', {'remove': true}); $refresh(); $r)"
+            }
+        ]
+    }
+}
