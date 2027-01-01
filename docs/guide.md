@@ -8,6 +8,7 @@ How to set up, use and extend OntoBabel. What it is for and how well it works is
 - [Adding a source](#adding-a-source)
 - [Reviewing links](#reviewing-links)
 - [Translating data](#translating-data)
+- [Exporting an annotated API](#exporting-an-annotated-api)
 - [Sharing sources and links](#sharing-sources-and-links)
 - [How links are found](#how-links-are-found)
 - [Data model](#data-model)
@@ -137,6 +138,27 @@ Every field is listed with what happened to it:
 | **Required, missing** | The other system needs this field, and nothing fits |
 
 It is a draft to build on, not a finished integration. A question mark shows that a link is only suggested, so the more links are reviewed, the better the translation. Suggestions that only rest on similar descriptions are left out until somebody approves them, because about a third of them are wrong. The formats are guessed from types and descriptions. Records are not stored. Names from the sources are quoted in the mapping, and the server never runs it.
+
+## Exporting an annotated API
+
+The function `export-openapi` (role `admin`) returns the OpenAPI or JSON Schema file of a source with the meaning of its classes and fields added, as `x-jsonld-type` and `x-jsonld-context` ([draft](https://datatracker.ietf.org/doc/draft-polli-restapi-ld-keywords/)). Others can then use the links without OntoBabel:
+
+```bash
+set -a; . ./.env; set +a
+curl --fail-with-body -sS -u "$DASHJOIN_USER:$DASHJOIN_PASSWORD" -H 'Content-Type: application/json' \
+  -d "{\"expression\": \"\$call('export-openapi', {'source': 'stripe', 'classes': ['address'], 'suggested': true}).openapi\"}" \
+  "$DASHJOIN_BASE_URL/rest/expression" > stripe-annotated.json
+```
+
+| Argument | Meaning |
+|---|---|
+| `source` | the API, e.g. `stripe` |
+| `vocabulary` | whose terms to use, `schema-org` if left out |
+| `classes` | only these classes, all if left out |
+| `suggested` | `true` also uses links that nobody has approved. Good for a preview, not for publishing |
+| `doc` | the content of the file, if it should not be loaded from the address of the source |
+
+Links pass along: a field linked to PayPal's gets a term if PayPal's has one. Classes that have such annotations already stay as they are. Fields inside nested objects are left out. The answer also has `rows`, a list of everything that was added. Before you publish a changed file of somebody else, check its license.
 
 ## Sharing sources and links
 

@@ -1,0 +1,19 @@
+{
+    "ID": "export-classes",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "source": {
+            "type": "string",
+            "sample": "stripe"
+        },
+        "vocabulary": {
+            "type": "string",
+            "sample": "schema-org"
+        }
+    }
+}

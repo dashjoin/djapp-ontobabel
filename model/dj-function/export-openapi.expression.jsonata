@@ -1,0 +1,38 @@
+(
+  /* An API's own OpenAPI or JSON Schema file, with the terms of a vocabulary as x-jsonld-type and x-jsonld-context:
+     {'source': id, 'vocabulary': id, 'classes': only these names, 'suggested': also links that nobody has approved, 'doc': the file, if it should not be loaded}.
+     Returns {'openapi': the file, 'rows': what was added}. Annotations that are in the file already stay as they are */
+  $vocabulary := vocabulary ? vocabulary : 'schema-org';
+  $id := source;
+  $sources := $all('postgres', 'source');
+  $row := $sources[id = $id];
+  $exists($row) ? true : $error('Unknown source: ' & source);
+  $row.format = 'openapi' ? true : $error(source & ' is not an OpenAPI or JSON Schema file');
+  $exists($sources[id = $vocabulary]) ? true : $error('Unknown vocabulary: ' & $vocabulary);
+  $all := suggested = true;
+  $only := classes;
+  $doc := $exists(doc) ? doc : $contains($row.url, /\.ya?ml$/) ? $openYaml($row.url) : $openJson($row.url);
+  $place := $exists($doc.components.schemas) ? 'schemas' : $exists($doc.definitions) ? 'definitions' : '$defs';
+  $schemas := $place = 'schemas' ? $doc.components.schemas : $lookup($doc, $place);
+
+  $terms := [$query('postgres', 'export-classes', {'source': source, 'vocabulary': $vocabulary})[approved or $all][$not($exists($only)) or name in $only]];
+  $found := [$terms.(
+    $class := $;
+    $schema := $lookup($schemas, $class.name);
+    $meaning := $query('postgres', 'translate-properties', {'class': $class.term}){name: iri};
+    /* only fields of the class itself: a context cannot name the inside of a nested object */
+    $fields := [
+      $query('postgres', 'translate-pairs', {'from': $class.id, 'to': $class.term})[approved or $all][$not($contains(name1, '.'))].{'name': name1, 'iri': $lookup($meaning, name2), 'approved': approved}
+    ];
+    $exists($schema) and $not($exists($schema.`x-jsonld-type`)) and $not($exists($schema.`x-jsonld-context`)) ? {'name': $class.name, 'iri': $class.iri, 'approved': $class.approved, 'fields': $fields, 'schema': $schema}
+  )];
+  $annotated := $merge([$found.{name: $merge([schema, {'x-jsonld-type': iri}, $count(fields[iri]) > 0 ? {'x-jsonld-context': $merge([fields[iri].{name: iri}])} : {}])}]);
+  $new := $merge([$schemas, $annotated]);
+  {
+    'openapi': $merge([$doc, $place = 'schemas' ? {'components': $merge([$doc.components, {'schemas': $new}])} : {$place: $new}]),
+    'rows': [$found.(
+      $c := $;
+      [{'class': $c.name, 'term': $c.iri, 'approved': $c.approved}, $c.fields[iri].{'class': $c.name, 'field': name, 'term': iri, 'approved': approved}]
+    )]
+  }
+)
