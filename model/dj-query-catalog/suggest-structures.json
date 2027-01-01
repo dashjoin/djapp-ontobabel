@@ -1,0 +1,9 @@
+{
+    "ID": "suggest-structures",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql"
+}

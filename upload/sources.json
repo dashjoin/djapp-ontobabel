@@ -1,0 +1,75 @@
+{
+  "publishers": [
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "website": "https://stripe.com"
+    },
+    {
+      "id": "paypal",
+      "name": "PayPal",
+      "website": "https://paypal.com"
+    },
+    {
+      "id": "schemaorg",
+      "name": "schema.org",
+      "website": "https://schema.org"
+    }
+  ],
+  "sources": [
+    {
+      "id": "stripe",
+      "publisher": "stripe",
+      "title": "Stripe API",
+      "format": "openapi",
+      "url": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json",
+      "license": "MIT",
+      "standing": "application"
+    },
+    {
+      "id": "paypal-orders",
+      "publisher": "paypal",
+      "title": "PayPal Orders",
+      "format": "openapi",
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/checkout_orders_v2.json",
+      "license": "Apache-2.0",
+      "standing": "application"
+    },
+    {
+      "id": "paypal-payments",
+      "publisher": "paypal",
+      "title": "PayPal Payments",
+      "format": "openapi",
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/payments_payment_v2.json",
+      "license": "Apache-2.0",
+      "standing": "application"
+    },
+    {
+      "id": "paypal-invoicing",
+      "publisher": "paypal",
+      "title": "PayPal Invoicing",
+      "format": "openapi",
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json",
+      "license": "Apache-2.0",
+      "standing": "application"
+    },
+    {
+      "id": "paypal-products",
+      "publisher": "paypal",
+      "title": "PayPal Catalog Products",
+      "format": "openapi",
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json",
+      "license": "Apache-2.0",
+      "standing": "application"
+    },
+    {
+      "id": "schemaorg",
+      "publisher": "schemaorg",
+      "title": "schema.org",
+      "format": "rdf",
+      "standing": "standard",
+      "url": "https://schema.org/version/latest/schemaorg-current-https.jsonld",
+      "license": "see https://schema.org/docs/terms.html"
+    }
+  ]
+}

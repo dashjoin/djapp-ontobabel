@@ -1,0 +1,15 @@
+{
+    "ID": "suggest-matches",
+    "djClassName": "com.dashjoin.function.ETL",
+    "type": "write",
+    "database": "postgres",
+    "createSchema": true,
+    "ignoreErrors": false,
+    "oldData": "Ignore",
+    "expressions": {
+        "expression": "{'structure_match': [$query('postgres', 'suggest-structures')], 'field_match': [$query('postgres', 'suggest-fields')]}"
+    },
+    "start": "2027-01-01T13:53:20.534+00:00",
+    "status": "success",
+    "end": "2027-01-01T13:53:21.716+00:00"
+}

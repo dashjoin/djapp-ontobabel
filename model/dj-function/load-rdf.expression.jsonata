@@ -1,0 +1,40 @@
+(
+  /* RDFS / OWL vocabulary in JSON-LD -> the same tables. A property gets one field per class it belongs to */
+  $config := $openJson('file:upload/sources.json');
+  $seen := $now();
+  $text := function($v) { $type($v) = 'object' ? $v.`@value` : $type($v) = 'array' ? $text($v[0]) : $v };
+  $local := function($iri) { $replace($iri, /^.*[:\/#]/, '') };
+  $all := $config.sources[format = 'rdf'].(
+    $s := $;
+    $doc := $openJson(url);
+    $iri := function($id) { $replace($id, /^schema:/, 'https://schema.org/') };
+    $own := $doc.`@graph`[$contains(`@id`, /^schema:/)];
+    $classes := $own['rdfs:Class' in `@type`];
+    $ids := $classes{`@id`: true};
+    $fields := $own['rdf:Property' in `@type`].(
+      $p := $;
+      $ranges := [`schema:rangeIncludes`.`@id`];
+      `schema:domainIncludes`.`@id`[$lookup($ids, $)].{
+        'id': $s.id & ':' & $local($) & ':' & $local($p.`@id`), 'structure': $s.id & ':' & $local($),
+        'path': $local($p.`@id`), 'iri': $iri($p.`@id`), 'type': $join($ranges.$local($), '|'),
+        'description': $text($p.`rdfs:comment`), 'targets': $ranges[$lookup($ids, $)]}
+    );
+    $counts := $fields{structure: $count($)};
+    {
+      'source': $merge([$s, {'loaded_at': $seen}]),
+      'structure': $classes.($i := $s.id & ':' & $local(`@id`); {'id': $i, 'source': $s.id, 'name': $local(`@id`), 'kind': 'class', 'iri': $iri(`@id`),
+        'description': $text(`rdfs:comment`), 'field_count': ($c := $lookup($counts, $i); $c ? $c : 0), 'seen_at': $seen}),
+      'structure_link': $classes.($i := $s.id & ':' & $local(`@id`); `rdfs:subClassOf`.`@id`[$lookup($ids, $)].{'id': $i & '>' & $local($), 'structure': $i, 'target': $s.id & ':' & $local($), 'kind': 'subclass', 'seen_at': $seen}),
+      'field': $fields.{'id': id, 'source': $s.id, 'structure': structure, 'path': path, 'iri': iri, 'type': type, 'description': description, 'seen_at': $seen},
+      'field_target': $fields.($f := id; targets.{'id': $f & '>' & $local($), 'field': $f, 'target': $s.id & ':' & $local($), 'seen_at': $seen})
+    }
+  );
+  {
+    'publisher': [$config.publishers[id in $all.source.publisher]],
+    'source': [$all.source],
+    'structure': [$all.structure],
+    'structure_link': [$all.structure_link],
+    'field': [$all.field],
+    'field_target': [$all.field_target]
+  }
+)

@@ -1,0 +1,17 @@
+(
+  /* A person's decision on matches: {'table': 'structure_match' | 'field_match', 'ids': [...], 'status': ...}.
+     Deciding on a structure also decides on its fields that are still suggested */
+  $allowed := ['confirmed', 'rejected', 'false friend', 'suggested'];
+  $status := status;
+  $table := table;
+  $not($status in $allowed) ? $error('Unknown status') :
+  $not($table in ['structure_match', 'field_match']) ? $error('Unknown table') :
+  (
+    $review := $status = 'suggested' ? {'status': $status, 'reviewed_by': null, 'reviewed_at': null}
+      : {'status': $status, 'reviewed_by': $djUser(), 'reviewed_at': $now()};
+    $fields := $table = 'structure_match' ? ids.$query('postgres', 'fields-of-match', {'match': $}).match_id;
+    ids.$update('postgres', $table, $, $review);
+    $fields.$update('postgres', 'field_match', $, $review);
+    $count(ids) & ' reviewed'
+  )
+)

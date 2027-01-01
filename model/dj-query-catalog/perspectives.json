@@ -1,0 +1,15 @@
+{
+    "ID": "perspectives",
+    "type": "read",
+    "database": "dj/postgres",
+    "roles": [
+        "authenticated"
+    ],
+    "query-pointer": "query.sql",
+    "arguments": {
+        "concept": {
+            "type": "string",
+            "sample": "address"
+        }
+    }
+}

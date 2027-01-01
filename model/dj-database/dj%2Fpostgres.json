@@ -1,0 +1,156 @@
+{
+    "ID": "dj/postgres",
+    "name": "postgres",
+    "djClassName": "org.dashjoin.service.SQLDatabase",
+    "url": "jdbc:postgresql://localhost:5432/postgres",
+    "username": "postgres",
+    "initScripts": [
+        "upload/init.sql"
+    ],
+    "tables": {
+        "source": {
+            "properties": {
+                "publisher": {
+                    "ref": "dj/postgres/publisher/id",
+                    "displayWith": "fk"
+                }
+            },
+            "dj-label": "${title}"
+        },
+        "structure": {
+            "properties": {
+                "source": {
+                    "ref": "dj/postgres/source/id",
+                    "displayWith": "fk"
+                }
+            },
+            "dj-label": "${name}"
+        },
+        "structure_link": {
+            "properties": {
+                "structure": {
+                    "ref": "dj/postgres/structure/id",
+                    "displayWith": "fk"
+                },
+                "target": {
+                    "ref": "dj/postgres/structure/id",
+                    "displayWith": "fk"
+                }
+            }
+        },
+        "field": {
+            "properties": {
+                "source": {
+                    "ref": "dj/postgres/source/id",
+                    "displayWith": "fk"
+                },
+                "structure": {
+                    "ref": "dj/postgres/structure/id",
+                    "displayWith": "fk"
+                }
+            },
+            "dj-label": "${path}"
+        },
+        "field_target": {
+            "properties": {
+                "field": {
+                    "ref": "dj/postgres/field/id",
+                    "displayWith": "fk"
+                },
+                "target": {
+                    "ref": "dj/postgres/structure/id",
+                    "displayWith": "fk"
+                }
+            }
+        },
+        "concept_relation": {
+            "properties": {
+                "concept": {
+                    "ref": "dj/postgres/concept/id",
+                    "displayWith": "fk"
+                }
+            },
+            "dj-label": "${name}"
+        },
+        "structure_match": {
+            "properties": {
+                "concept": {
+                    "ref": "dj/postgres/concept/id",
+                    "displayWith": "fk"
+                },
+                "structure": {
+                    "ref": "dj/postgres/structure/id",
+                    "displayWith": "fk"
+                }
+            }
+        },
+        "field_match": {
+            "properties": {
+                "relation": {
+                    "ref": "dj/postgres/concept_relation/id",
+                    "displayWith": "fk"
+                },
+                "field": {
+                    "ref": "dj/postgres/field/id",
+                    "displayWith": "fk"
+                }
+            }
+        },
+        "publisher": {
+            "dj-label": "${name}"
+        },
+        "concept": {
+            "dj-label": "${name}",
+            "instanceLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "markdown",
+                        "markdown-pointer": "markdown.md"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Perspectives",
+                        "expression": "( $r := $query('postgres', 'perspectives', {'concept': value.id}); $distinct($r.meaning).( $m := $; $merge([{'meaning': $m}, $r[meaning = $m].{source: fields ? fields : '-'}]) ) )"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Structures",
+                        "expression": "$query('postgres', 'structure-matches', {'concept': value.id})",
+                        "schema": {
+                            "properties": {
+                                "match_id": {
+                                    "hidden": true
+                                }
+                            }
+                        },
+                        "actions": {
+                            "Confirm": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'confirmed'}); $refresh())",
+                            "Reject": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'rejected'}); $refresh())",
+                            "False friend": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'false friend'}); $refresh())",
+                            "Reset": "($call('review', {'table': 'structure_match', 'ids': [selected.match_id], 'status': 'suggested'}); $refresh())"
+                        }
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Fields",
+                        "expression": "$query('postgres', 'field-matches', {'concept': value.id})",
+                        "schema": {
+                            "properties": {
+                                "match_id": {
+                                    "hidden": true
+                                }
+                            }
+                        },
+                        "actions": {
+                            "Confirm": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'confirmed'}); $refresh())",
+                            "Reject": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'rejected'}); $refresh())",
+                            "False friend": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'false friend'}); $refresh())",
+                            "Reset": "($call('review', {'table': 'field_match', 'ids': [selected.match_id], 'status': 'suggested'}); $refresh())"
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

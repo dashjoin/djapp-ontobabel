@@ -1,0 +1,9 @@
+.env
+djroles.properties
+djusers.properties
+model/user/
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+model/.secrets.id

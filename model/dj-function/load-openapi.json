@@ -1,0 +1,15 @@
+{
+    "ID": "load-openapi",
+    "djClassName": "com.dashjoin.function.ETL",
+    "type": "write",
+    "database": "postgres",
+    "createSchema": true,
+    "ignoreErrors": false,
+    "oldData": "Ignore",
+    "expressions": {
+        "expression-pointer": "expression.jsonata"
+    },
+    "start": "2027-01-01T13:53:14.451+00:00",
+    "status": "success",
+    "end": "2027-01-01T13:53:15.679+00:00"
+}
