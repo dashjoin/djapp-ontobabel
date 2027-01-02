@@ -190,7 +190,7 @@ The files are downloaded when you load the data and are not part of this reposit
 
 ## License
 
-- **Code and documentation:** [Apache License 2.0](LICENSE), copyright 2027 Andreas Eberhart
+- **Code and documentation:** [Apache License 2.0](LICENSE), copyright 2027 Dashjoin
 - **Links in [model/links](model/links):** [CC0 1.0](LICENSES/CC0-1.0.txt), so anyone can use them for anything, without naming us
 
 The sources keep the licenses of their publishers, listed above. Contributions come under the same licenses.
