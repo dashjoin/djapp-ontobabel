@@ -16,7 +16,7 @@ OntoBabel takes the opposite way. It reads published models as they are and link
 
 The proof of concept covers 33 sources from 22 publishers, with more than 10,000 classes and 58,000 properties. It is built with [Dashjoin](https://dashjoin.github.io/platform/latest/), the open-source platform for verifiable agentic engineering.
 
-**[Try it live](https://ontobabel.run.dashjoin.com)** (sign in with Google or register) · **[Run it yourself](docs/guide.md#setup)** · **[Contribute sources and links](docs/guide.md#sharing-sources-and-links)** · **[Guide](docs/guide.md)**
+**[Try it live](https://ontobabel.run.dashjoin.com)** (sign in with Google or register) · **[Run it yourself](docs/guide.md#setup)** · **[Contribute sources and links](docs/guide.md#sharing-sources-and-links)** · **[Guide](docs/guide.md)** · **[Article](https://dashjoin.medium.com/every-api-already-has-an-ontology-82dfe4a5706b)**
 
 > **Running your own** needs version 8.0 of the Dashjoin platform, which will be released soon. Want to deploy OntoBabel before that? [Contact us](https://dashjoin.com/#contact).
 
